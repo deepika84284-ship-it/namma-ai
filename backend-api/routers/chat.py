@@ -52,28 +52,44 @@ async def chat_endpoint(
 
     elapsed_ms = int((time.time() - start_time) * 1000)
     now = datetime.now(timezone.utc).isoformat()
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO chat_history (user_id, query_text, response_text, category, is_voice, source, created_at)
-        VALUES (?, ?, ?, ?, 0, 'ai', ?)
-        """,
-        (user_id, payload.query_text, answer, payload.category or "general", now),
-    )
-    history_id = cur.lastrowid
+    row = {
+        "id": int(time.time()),
+        "user_id": user_id,
+        "query_text": payload.query_text,
+        "response_text": answer,
+        "category": payload.category or "general",
+        "is_voice": 0,
+        "source": "ai",
+        "created_at": now,
+        "sources": sources,
+        "response_time_ms": elapsed_ms,
+    }
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO chat_history (user_id, query_text, response_text, category, is_voice, source, created_at)
+            VALUES (?, ?, ?, ?, 0, 'ai', ?)
+            """,
+            (user_id, payload.query_text, answer, payload.category or "general", now),
+        )
+        history_id = cur.lastrowid
 
-    # Record analytics
-    cur.execute(
-        """
-        INSERT INTO analytics (user_id, query_category, query_length, response_time_ms, is_voice, is_offline, created_at)
-        VALUES (?, ?, ?, ?, 0, 0, ?)
-        """,
-        (user_id, payload.category or "general", len(payload.query_text), elapsed_ms, now),
-    )
-    conn.commit()
-
-    row = dict(conn.execute("SELECT * FROM chat_history WHERE id = ?", (history_id,)).fetchone())
-    row["sources"] = sources
-    row["response_time_ms"] = elapsed_ms
-    conn.close()
+        cur.execute(
+            """
+            INSERT INTO analytics (user_id, query_category, query_length, response_time_ms, is_voice, is_offline, created_at)
+            VALUES (?, ?, ?, ?, 0, 0, ?)
+            """,
+            (user_id, payload.category or "general", len(payload.query_text), elapsed_ms, now),
+        )
+        conn.commit()
+        db_row = conn.execute("SELECT * FROM chat_history WHERE id = ?", (history_id,)).fetchone()
+        if db_row:
+            row = dict(db_row)
+            row["sources"] = sources
+            row["response_time_ms"] = elapsed_ms
+    except Exception:
+        pass
+    finally:
+        conn.close()
     return row

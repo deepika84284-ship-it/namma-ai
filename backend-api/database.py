@@ -13,7 +13,8 @@ if os.getenv("VERCEL") or not os.access(BASE_DIR, os.W_OK):
     _tmp_db = Path(os.getenv("DATABASE_PATH", "/tmp/namma_ai.db"))
     if not _tmp_db.exists() and _default_db.exists():
         try:
-            shutil.copy2(_default_db, _tmp_db)
+            shutil.copyfile(_default_db, _tmp_db)
+            os.chmod(_tmp_db, 0o666)
         except OSError:
             pass
     DB_PATH = _tmp_db
