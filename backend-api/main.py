@@ -1,6 +1,9 @@
 import os
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()
 
 from database import init_db
 from routers import (
@@ -26,16 +29,17 @@ init_db()
 
 app = FastAPI(title="Namma AI Backend", version="2.0.0")
 
-allowed_origins_env = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost,http://127.0.0.1,http://10.0.2.2",
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip()
+allowed_origins = (
+    ["*"]
+    if allowed_origins_env == "*"
+    else [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 )
-allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=allowed_origins != ["*"],
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
@@ -54,6 +58,17 @@ app.include_router(notifications.router)
 app.include_router(analytics.router)
 app.include_router(location.router)
 app.include_router(offline.router)
+
+
+@app.get("/")
+def root():
+    return {
+        "app": "Namma AI Backend",
+        "version": "2.0.0",
+        "status": "running",
+        "health": "/health",
+        "docs": "/docs",
+    }
 
 
 @app.get("/health")
