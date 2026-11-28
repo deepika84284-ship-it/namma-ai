@@ -20,11 +20,11 @@ class ZenithApiService {
   static String _defaultBaseUrl() {
     const envUrl = String.fromEnvironment('API_BASE_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    if (kIsWeb) return 'http://127.0.0.1:8000';
+    if (kIsWeb) return 'https://backend-apk.vercel.app';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000';
+      return 'https://backend-apk.vercel.app';
     }
-    return 'http://127.0.0.1:8000';
+    return 'https://backend-apk.vercel.app';
   }
 
   Map<String, String> _headers({bool jsonBody = false}) => {
