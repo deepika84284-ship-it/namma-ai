@@ -20,11 +20,11 @@ class ZenithApiService {
   static String _defaultBaseUrl() {
     const envUrl = String.fromEnvironment('API_BASE_URL');
     if (envUrl.isNotEmpty) return envUrl;
-    if (kIsWeb) return 'https://backend-apk.vercel.app';
+    if (kIsWeb) return 'https://namma-ai-xi.vercel.app';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'https://backend-apk.vercel.app';
+      return 'https://namma-ai-xi.vercel.app';
     }
-    return 'https://backend-apk.vercel.app';
+    return 'https://namma-ai-xi.vercel.app';
   }
 
   Map<String, String> _headers({bool jsonBody = false}) => {
