@@ -20,9 +20,5 @@ frontend-apk/android/app/build/
 *.apk
 *.aab
 
-# Node / Web
-namma-ai-web/node_modules/
-namma-ai-web/dist/
-
 # Temporary root device screenshots
 /*.png
