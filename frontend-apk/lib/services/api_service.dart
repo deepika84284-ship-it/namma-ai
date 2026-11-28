@@ -324,4 +324,15 @@ class ZenithApiService {
   Future<Map<String, dynamic>> getHealthInfo() => _get('/api/health');
 
   Future<Map<String, dynamic>> getDailyServices() => _get('/api/services/daily');
+
+  // /api/app/update
+  Future<Map<String, dynamic>> checkAppUpdate({
+    required String currentVersion,
+    required int versionCode,
+    String platform = 'android',
+  }) {
+    final qs =
+        '?current_version=${Uri.encodeComponent(currentVersion)}&version_code=$versionCode&platform=${Uri.encodeComponent(platform)}';
+    return _get('/api/app/update$qs');
+  }
 }

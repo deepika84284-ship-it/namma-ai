@@ -9,6 +9,7 @@ from database import init_db
 from routers import (
     agriculture,
     analytics,
+    app_update,
     auth,
     chat,
     health,
@@ -58,6 +59,7 @@ app.include_router(notifications.router)
 app.include_router(analytics.router)
 app.include_router(location.router)
 app.include_router(offline.router)
+app.include_router(app_update.router)
 
 
 @app.get("/")

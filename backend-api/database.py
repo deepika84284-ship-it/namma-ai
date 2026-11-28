@@ -436,5 +436,54 @@ def init_db() -> None:
             sample_analytics,
         )
 
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS app_releases (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            platform TEXT NOT NULL DEFAULT 'android',
+            version_name TEXT NOT NULL,
+            version_code INTEGER NOT NULL,
+            min_supported_version_code INTEGER NOT NULL DEFAULT 1,
+            apk_url TEXT NOT NULL,
+            release_notes TEXT NOT NULL DEFAULT '',
+            release_notes_ta TEXT NOT NULL DEFAULT '',
+            force_update INTEGER NOT NULL DEFAULT 0,
+            file_size_mb TEXT NOT NULL DEFAULT '',
+            published_at TEXT NOT NULL
+        )
+        """
+    )
+
+    if cur.execute("SELECT COUNT(*) FROM app_releases").fetchone()[0] == 0:
+        cur.execute(
+            """
+            INSERT INTO app_releases (
+                platform,
+                version_name,
+                version_code,
+                min_supported_version_code,
+                apk_url,
+                release_notes,
+                release_notes_ta,
+                force_update,
+                file_size_mb,
+                published_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "android",
+                "1.0.0",
+                1,
+                1,
+                "",
+                "Initial release of Namma AI.",
+                "நம்ம AI முதல் பதிப்பு.",
+                0,
+                "",
+                "2026-11-28T00:00:00Z",
+            ),
+        )
+
     conn.commit()
     conn.close()

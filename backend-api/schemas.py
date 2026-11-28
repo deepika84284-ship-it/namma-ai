@@ -69,3 +69,15 @@ class SavedItemRequest(BaseModel):
 class OfflineSyncRequest(BaseModel):
     client_timestamp: str = Field(...)
     queries: list[dict] = Field(default_factory=list)
+
+
+class AppReleaseRequest(BaseModel):
+    platform: str = Field("android", pattern="^(android|ios)$")
+    version_name: str = Field(..., min_length=1, max_length=32)
+    version_code: int = Field(..., ge=1)
+    min_supported_version_code: int = Field(1, ge=1)
+    apk_url: str = Field(..., min_length=5, max_length=1000)
+    release_notes: str = Field("", max_length=2000)
+    release_notes_ta: str = Field("", max_length=2000)
+    force_update: bool = False
+    file_size_mb: str = Field("", max_length=20)

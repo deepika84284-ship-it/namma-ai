@@ -25,6 +25,7 @@ import 'services/fcm_service.dart';
 import 'services/local_db_service.dart';
 import 'services/supabase_data_service.dart';
 import 'services/supabase_service.dart';
+import 'widgets/app_update_dialog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,12 +57,17 @@ class _NammaAiAppState extends State<NammaAiApp> {
       NammaDataService(api: _api, localDb: _localDb);
   final GlobalKey<NammaVoiceScreenState> _voiceKey = GlobalKey();
 
+  static const String _appVersion = '1.0.0';
+  static const int _appVersionCode = 1;
+
   late bool _showSplash;
   bool _languageSelected = false;
   late bool _loggedIn;
   bool _isOnline = false;
   int _tabIndex = 0; // 0 = Home, 1 = Explore, 2 = History, 3 = Profile
   String _language = 'ta';
+  Map<String, dynamic>? _pendingUpdate;
+  bool _updateDialogShown = false;
 
   Map<String, dynamic> _homeData = {
     'user': {'name': 'Deepika', 'village': 'Thanjavur', 'logged_in': false},
@@ -142,10 +148,54 @@ class _NammaAiAppState extends State<NammaAiApp> {
     }
     if (_showSplash) {
       Future.delayed(const Duration(milliseconds: 2200), () {
-        if (mounted) setState(() => _showSplash = false);
+        if (mounted) {
+          setState(() => _showSplash = false);
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _maybeShowUpdateDialog());
+        }
       });
     }
+    _checkForAppUpdate();
     _refreshAll();
+  }
+
+  Future<void> _checkForAppUpdate() async {
+    try {
+      final res = await _api.checkAppUpdate(
+        currentVersion: _appVersion,
+        versionCode: _appVersionCode,
+      );
+      if (!mounted) return;
+      if (res['update_available'] == true &&
+          (res['apk_url'] ?? '').toString().trim().isNotEmpty) {
+        _pendingUpdate = res;
+        if (!_showSplash) {
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _maybeShowUpdateDialog());
+        }
+      }
+    } catch (_) {}
+  }
+
+  void _maybeShowUpdateDialog() {
+    if (!mounted ||
+        _showSplash ||
+        _updateDialogShown ||
+        _pendingUpdate == null) {
+      return;
+    }
+    final ctx = _navKey.currentContext;
+    if (ctx == null) return;
+    _updateDialogShown = true;
+    final updateData = _pendingUpdate!;
+    showDialog<void>(
+      context: ctx,
+      barrierDismissible: updateData['force_update'] != true,
+      builder: (_) => NammaUpdateDialog(
+        updateData: updateData,
+        language: _language,
+      ),
+    );
   }
 
   Future<void> _refreshAll() async {
