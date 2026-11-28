@@ -4,6 +4,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../services/local_db_service.dart';
+import '../services/supabase_data_service.dart';
 import 'namma_voice_screen.dart';
 
 class NammaChatScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class NammaChatScreen extends StatefulWidget {
     required this.isOnline,
     required this.api,
     required this.localDb,
+    this.dataService,
     this.initialQuery,
   });
 
@@ -20,6 +22,7 @@ class NammaChatScreen extends StatefulWidget {
   final bool isOnline;
   final ZenithApiService api;
   final LocalDbService localDb;
+  final NammaDataService? dataService;
   final String? initialQuery;
 
   @override
@@ -179,6 +182,15 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
       });
       _scrollToBottom();
     }
+
+    final dataService = widget.dataService ??
+        NammaDataService(api: widget.api, localDb: widget.localDb);
+    await dataService.saveChatMessage(
+      queryText: clean,
+      responseText: replyText,
+      isVoice: false,
+      language: widget.language,
+    );
   }
 
   @override

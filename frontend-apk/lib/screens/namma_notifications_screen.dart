@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import '../services/local_db_service.dart';
+import '../services/supabase_data_service.dart';
 
 class NammaNotificationsScreen extends StatefulWidget {
   const NammaNotificationsScreen({
     super.key,
     required this.language,
     required this.api,
+    this.dataService,
   });
 
   final String language;
   final ZenithApiService api;
+  final NammaDataService? dataService;
 
   @override
   State<NammaNotificationsScreen> createState() =>
@@ -19,7 +23,40 @@ class NammaNotificationsScreen extends StatefulWidget {
 
 class _NammaNotificationsScreenState extends State<NammaNotificationsScreen> {
   bool _unread = true;
-  final List<Map<String, dynamic>> _notifications = [
+  List<Map<String, dynamic>> _notifications = [];
+
+  NammaDataService get _data =>
+      widget.dataService ??
+      NammaDataService(api: widget.api, localDb: LocalDbService());
+
+  @override
+  void initState() {
+    super.initState();
+    _notifications = _defaultNotifications();
+    _loadNotifications();
+  }
+
+  Future<void> _loadNotifications() async {
+    final rows = await _data.fetchNotifications();
+    if (!mounted || rows.isEmpty) return;
+    setState(() {
+      _notifications = rows.map((r) {
+        return {
+          'title': (r['title'] ?? 'Update').toString(),
+          'title_ta': (r['title_ta'] ?? r['title'] ?? 'அறிவிப்பு').toString(),
+          'subtitle': (r['body'] ?? r['subtitle'] ?? '').toString(),
+          'subtitle_ta':
+              (r['body_ta'] ?? r['body'] ?? r['subtitle_ta'] ?? '').toString(),
+          'icon': Icons.notifications_active_outlined,
+          'iconColor': const Color(0xFF16834A),
+          'iconBg': const Color(0xFFE8F5E9),
+        };
+      }).toList();
+      _unread = rows.any((r) => r['is_read'] == false);
+    });
+  }
+
+  List<Map<String, dynamic>> _defaultNotifications() => [
     {
       'title': 'New Scheme Update',
       'title_ta': 'புதிய திட்ட அறிவிப்பு',
@@ -172,8 +209,10 @@ class _NammaNotificationsScreenState extends State<NammaNotificationsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       setState(() => _unread = false);
+                      await _data.markAllNotificationsRead();
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(

@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import '../services/local_db_service.dart';
+import '../services/supabase_data_service.dart';
 
 class NammaHistoryScreen extends StatefulWidget {
   const NammaHistoryScreen({
     super.key,
     required this.language,
     required this.api,
+    this.dataService,
     this.onSelectQuery,
   });
 
   final String language;
   final ZenithApiService api;
+  final NammaDataService? dataService;
   final ValueChanged<String>? onSelectQuery;
 
   @override
@@ -21,7 +25,12 @@ class NammaHistoryScreen extends StatefulWidget {
 class _NammaHistoryScreenState extends State<NammaHistoryScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   List<Map<String, dynamic>> _historyItems = [];
+  bool _isLoading = true;
   String _filter = '';
+
+  NammaDataService get _data =>
+      widget.dataService ??
+      NammaDataService(api: widget.api, localDb: LocalDbService());
 
   @override
   void initState() {
@@ -29,28 +38,40 @@ class _NammaHistoryScreenState extends State<NammaHistoryScreen> {
     _loadHistory();
   }
 
-  void _loadHistory() {
+  Future<void> _loadHistory() async {
+    setState(() => _isLoading = true);
+    final rows = await _data.fetchChatHistory();
+    if (!mounted) return;
     final isTa = widget.language == 'ta';
-    _historyItems = [
-      {
-        'id': 1,
-        'tag': 'Agri',
-        'title': isTa ? 'நெல் சாகுபடி குறிப்புகள்' : 'Paddy cultivation tips',
-        'time': isTa ? 'இன்று, 09:30 AM' : 'Today, 09:30 AM',
-      },
-      {
-        'id': 2,
-        'tag': 'Govt',
-        'title': isTa ? 'அரசு நலத்திட்டங்கள்' : 'Government schemes',
-        'time': isTa ? 'நேற்று, 07:15 PM' : 'Yesterday, 07:15 PM',
-      },
-      {
-        'id': 3,
-        'tag': 'Health',
-        'title': isTa ? 'சுகாதார குறிப்புகள்' : 'Health tips',
-        'time': '24 Nov, 2025',
-      },
-    ];
+    setState(() {
+      _historyItems = rows.isNotEmpty
+          ? rows
+              .map((r) => {
+                    'id': r['id'] ?? r['query_text'].hashCode,
+                    'tag': (r['category'] ?? 'AI').toString(),
+                    'title': (r['query_text'] ?? r['title'] ?? '').toString(),
+                    'time': (r['created_at'] ?? (isTa ? 'சமீபத்தில்' : 'Recent'))
+                        .toString()
+                        .split('T')
+                        .first,
+                  })
+              .toList()
+          : [
+              {
+                'id': 1,
+                'tag': 'Agri',
+                'title': isTa ? 'நெல் சாகுபடி குறிப்புகள்' : 'Paddy cultivation tips',
+                'time': isTa ? 'இன்று, 09:30 AM' : 'Today, 09:30 AM',
+              },
+              {
+                'id': 2,
+                'tag': 'Govt',
+                'title': isTa ? 'அரசு நலத்திட்டங்கள்' : 'Government schemes',
+                'time': isTa ? 'நேற்று, 07:15 PM' : 'Yesterday, 07:15 PM',
+              },
+            ];
+      _isLoading = false;
+    });
   }
 
   @override
@@ -59,17 +80,27 @@ class _NammaHistoryScreenState extends State<NammaHistoryScreen> {
     super.dispose();
   }
 
-  void _deleteItem(int id) {
+  Future<void> _deleteItem(dynamic id) async {
+    await _data.deleteChatHistoryItem(id);
+    if (!mounted) return;
     setState(() {
       _historyItems.removeWhere((item) => item['id'] == id);
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Chat removed from history')),
+      SnackBar(
+        content: Text(
+          widget.language == 'ta'
+              ? 'அரட்டை வரலாற்றிலிருந்து நீக்கப்பட்டது'
+              : 'Chat removed from history',
+        ),
+      ),
     );
   }
 
-  void _clearAllHistory() {
+  Future<void> _clearAllHistory() async {
     final isTa = widget.language == 'ta';
+    await _data.clearChatHistory();
+    if (!mounted) return;
     setState(() {
       _historyItems.clear();
     });
@@ -151,7 +182,13 @@ class _NammaHistoryScreenState extends State<NammaHistoryScreen> {
 
             // History List
             Expanded(
-              child: filtered.isEmpty
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF16834A),
+                      ),
+                    )
+                  : filtered.isEmpty
                   ? Center(
                       child: Text(
                         isTa ? 'வரலாறு ஏதுமில்லை' : 'No history found',

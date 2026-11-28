@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class NammaHelplinesScreen extends StatelessWidget {
   const NammaHelplinesScreen({
@@ -37,33 +38,60 @@ class NammaHelplinesScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _dialNumber(BuildContext context, String number) async {
+    final uri = Uri(scheme: 'tel', path: number);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        return;
+      }
+    } catch (_) {}
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            language == 'ta'
+                ? 'அழைப்பு எண்: $number'
+                : 'Dial helpline: $number',
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _buildCard(String number, String title, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Builder(
+      builder: (context) => InkWell(
+        onTap: () => _dialNumber(context, number),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE8ECE9)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
-            child: Icon(icon, color: color, size: 24),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE8ECE9)),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600)),
-                Text(number, style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
-              ],
-            ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+                child: Icon(icon, color: color, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Text(number, style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.phone_in_talk_rounded, color: Color(0xFF16834A)),
+            ],
           ),
-          const Icon(Icons.phone_in_talk_rounded, color: Color(0xFF16834A)),
-        ],
+        ),
       ),
     );
   }
@@ -152,9 +180,9 @@ class NammaProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 14),
 
-            // Name: M Deepika
+            // Name from user profile
             Text(
-              'M Deepika',
+              (user['full_name'] ?? user['name'] ?? 'M Deepika').toString(),
               style: GoogleFonts.poppins(
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
@@ -163,12 +191,30 @@ class NammaProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 2),
 
-            // Email: deepika@gmail.com
+            // Email / phone from user profile
             Text(
-              'deepika@gmail.com',
+              (user['email_or_phone'] ?? user['email'] ?? 'deepika@gmail.com').toString(),
               style: GoogleFonts.poppins(
                 fontSize: 13.5,
                 color: Colors.grey.shade600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isOnline ? const Color(0xFFE8F5E9) : const Color(0xFFFFF3E0),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(
+                isOnline
+                    ? (isTa ? 'ஆன்லைன் • $offlineCount ஆஃப்லைன் பதிவுகள்' : 'Online • $offlineCount cached')
+                    : (isTa ? 'ஆஃப்லைன் • $offlineCount பதிவுகள்' : 'Offline • $offlineCount cached'),
+                style: GoogleFonts.poppins(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: isOnline ? const Color(0xFF16834A) : const Color(0xFFE65100),
+                ),
               ),
             ),
 

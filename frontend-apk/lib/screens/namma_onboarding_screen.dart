@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/auth_service.dart';
 import '../theme/namma_theme.dart';
 
 class NammaOnboardingScreen extends StatefulWidget {
@@ -102,6 +103,45 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
   Future<void> _handleGoogleLogin() async {
     setState(() => _loading = true);
     try {
+      if (NammaAuthService.isFirebaseReady) {
+        final result = await NammaAuthService.signInWithGoogle();
+        if (!mounted) return;
+        if (result.cancelled) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                widget.language == 'ta'
+                    ? 'Google உள்நுழைவு ரத்து செய்யப்பட்டது'
+                    : 'Google sign-in cancelled',
+              ),
+            ),
+          );
+          return;
+        }
+        if (!result.ok) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result.errorMessage ??
+                    (widget.language == 'ta'
+                        ? 'Google உள்நுழைவு தோல்வியடைந்தது'
+                        : 'Google sign-in failed'),
+              ),
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+          );
+          return;
+        }
+        final user = result.user;
+        await widget.onContinue(
+          provider: 'google',
+          name: user?.displayName ?? 'Deepika',
+          village: 'Thanjavur',
+        );
+        return;
+      }
+
+      // Fallback when Firebase native plugin is not active (e.g., widget tests)
       await widget.onContinue(
         provider: 'google',
         name: 'Deepika',

@@ -20,9 +20,16 @@ import 'screens/namma_saved_screen.dart';
 import 'screens/namma_splash_screen.dart';
 import 'screens/namma_voice_screen.dart';
 import 'services/api_service.dart';
+import 'services/auth_service.dart';
+import 'services/fcm_service.dart';
 import 'services/local_db_service.dart';
+import 'services/supabase_data_service.dart';
+import 'services/supabase_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NammaSupabaseService.initialize();
+  await NammaFcmService.initialize();
   runApp(const NammaAiApp());
 }
 
@@ -45,6 +52,8 @@ class _NammaAiAppState extends State<NammaAiApp> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final ZenithApiService _api = ZenithApiService();
   final LocalDbService _localDb = LocalDbService();
+  late final NammaDataService _dataService =
+      NammaDataService(api: _api, localDb: _localDb);
   final GlobalKey<NammaVoiceScreenState> _voiceKey = GlobalKey();
 
   late bool _showSplash;
@@ -115,7 +124,22 @@ class _NammaAiAppState extends State<NammaAiApp> {
   void initState() {
     super.initState();
     _showSplash = widget.showSplash;
-    _loggedIn = widget.initialLoggedIn;
+    final fbUser = NammaAuthService.currentUser;
+    _loggedIn = widget.initialLoggedIn || fbUser != null;
+    if (fbUser != null) {
+      _languageSelected = true;
+      _homeData = {
+        ..._homeData,
+        'user': {
+          'name': fbUser.displayName ?? 'Deepika',
+          'full_name': fbUser.displayName ?? 'Deepika',
+          'email': fbUser.email ?? '',
+          'email_or_phone': fbUser.email ?? '',
+          'village': 'Thanjavur',
+          'logged_in': true,
+        },
+      };
+    }
     if (_showSplash) {
       Future.delayed(const Duration(milliseconds: 2200), () {
         if (mounted) setState(() => _showSplash = false);
@@ -181,6 +205,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
   Future<void> _changeLanguage(String lang) async {
     HapticFeedback.selectionClick();
     setState(() => _language = lang);
+    await _dataService.syncProfile(language: lang);
     try {
       await _api.updateNammaLanguage(lang);
     } catch (_) {}
@@ -191,15 +216,40 @@ class _NammaAiAppState extends State<NammaAiApp> {
     String? name,
     String? village,
   }) async {
+    final fbUser = NammaAuthService.currentUser;
+    final resolvedName = fbUser?.displayName ?? name ?? 'Deepika';
+    final resolvedEmail = fbUser?.email ?? '';
+    await _dataService.syncProfile(
+      fullName: resolvedName,
+      emailOrPhone: resolvedEmail.isNotEmpty ? resolvedEmail : null,
+      village: village ?? 'Thanjavur',
+      language: _language,
+      avatarUrl: fbUser?.photoURL,
+    );
+    await NammaFcmService.saveTokenToSupabase();
     try {
       await _api.nammaGoogleSignIn(
         provider: provider,
-        name: name,
+        name: resolvedName,
         village: village,
       );
     } catch (_) {}
     if (!mounted) return;
-    setState(() => _loggedIn = true);
+    setState(() {
+      _loggedIn = true;
+      _homeData = {
+        ..._homeData,
+        'user': {
+          ...(_homeData['user'] as Map<String, dynamic>? ?? {}),
+          'name': resolvedName,
+          'full_name': resolvedName,
+          if (resolvedEmail.isNotEmpty) 'email': resolvedEmail,
+          if (resolvedEmail.isNotEmpty) 'email_or_phone': resolvedEmail,
+          'village': village ?? 'Thanjavur',
+          'logged_in': true,
+        },
+      };
+    });
     await _refreshAll();
   }
 
@@ -239,6 +289,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
               isOnline: _isOnline,
               api: _api,
               localDb: _localDb,
+              dataService: _dataService,
             ),
           ),
         );
@@ -360,6 +411,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
             builder: (_) => NammaSavedScreen(
               language: _language,
               api: _api,
+              dataService: _dataService,
             ),
           ),
         );
@@ -370,6 +422,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
             builder: (_) => NammaNotificationsScreen(
               language: _language,
               api: _api,
+              dataService: _dataService,
             ),
           ),
         );
@@ -385,6 +438,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
         );
         break;
       case 'logout':
+        NammaAuthService.signOut();
         setState(() => _loggedIn = false);
         break;
     }
@@ -478,6 +532,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
                                   NammaHistoryScreen(
                                     language: _language,
                                     api: _api,
+                                    dataService: _dataService,
                                     onSelectQuery: _openChatWithQuery,
                                   ),
 
@@ -493,6 +548,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
                                     onOpenSaved: () =>
                                         _openRouteByKey('saved'),
                                     onSignOut: () async {
+                                      await NammaAuthService.signOut();
                                       try {
                                         await _api.nammaSignOut();
                                       } catch (_) {}

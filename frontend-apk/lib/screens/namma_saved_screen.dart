@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import '../services/local_db_service.dart';
+import '../services/supabase_data_service.dart';
 
 class NammaSavedScreen extends StatefulWidget {
   const NammaSavedScreen({
     super.key,
     required this.language,
     required this.api,
+    this.dataService,
   });
 
   final String language;
   final ZenithApiService api;
+  final NammaDataService? dataService;
 
   @override
   State<NammaSavedScreen> createState() => _NammaSavedScreenState();
@@ -18,37 +22,102 @@ class NammaSavedScreen extends StatefulWidget {
 
 class _NammaSavedScreenState extends State<NammaSavedScreen> {
   String _activeFilter = 'All';
+  bool _isLoading = true;
+  List<Map<String, dynamic>> _items = [];
+
+  NammaDataService get _data =>
+      widget.dataService ??
+      NammaDataService(api: widget.api, localDb: LocalDbService());
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    setState(() => _isLoading = true);
+    final fetched = await _data.fetchSavedItems();
+    if (!mounted) return;
+    setState(() {
+      _items = fetched.isNotEmpty ? fetched : _defaultOfflineItems();
+      _isLoading = false;
+    });
+  }
+
+  List<Map<String, dynamic>> _defaultOfflineItems() {
+    final isTa = widget.language == 'ta';
+    return [
+      {
+        'id': 'default_1',
+        'title': isTa ? 'இயற்கை விவசாயக் குறிப்புகள்' : 'Organic Farming Tips',
+        'date': isTa ? 'ஆஃப்லைன் வழிகாட்டி' : 'Offline Guide',
+        'category': 'Agriculture',
+      },
+      {
+        'id': 'default_2',
+        'title': isTa ? 'PM கிசான் திட்டம்' : 'PM Kisan Scheme',
+        'date': isTa ? 'ஆஃப்லைன் வழிகாட்டி' : 'Offline Guide',
+        'category': 'Schemes',
+      },
+      {
+        'id': 'default_3',
+        'title': isTa ? 'சுகாதாரக் குறிப்புகள்' : 'Health Tips',
+        'date': isTa ? 'ஆஃப்லைன் வழிகாட்டி' : 'Offline Guide',
+        'category': 'Health',
+      },
+    ];
+  }
+
+  Future<void> _deleteItem(dynamic id) async {
+    await _data.deleteSavedItem(id);
+    if (!mounted) return;
+    setState(() {
+      _items.removeWhere((e) => e['id'] == id);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          widget.language == 'ta'
+              ? 'சேமிக்கப்பட்ட தகவல் நீக்கப்பட்டது'
+              : 'Saved item removed',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final isTa = widget.language == 'ta';
 
-    final List<Map<String, dynamic>> items = [
-      {
-        'title': isTa ? 'இயற்கை விவசாயக் குறிப்புகள்' : 'Organic Farming Tips',
-        'date': isTa ? 'சேமிக்கப்பட்டது: 24 நவ' : 'Saved on 24 Nov',
-        'category': 'Agriculture',
-        'icon': Icons.eco_rounded,
-        'iconColor': const Color(0xFF16834A),
-        'iconBg': const Color(0xFFE8F5E9),
-      },
-      {
-        'title': isTa ? 'PM கிசான் திட்டம்' : 'PM Kisan Scheme',
-        'date': isTa ? 'சேமிக்கப்பட்டது: 23 நவ' : 'Saved on 23 Nov',
-        'category': 'Schemes',
-        'icon': Icons.account_balance_rounded,
-        'iconColor': const Color(0xFF5E35B1),
-        'iconBg': const Color(0xFFEDE7F6),
-      },
-      {
-        'title': isTa ? 'சுகாதாரக் குறிப்புகள்' : 'Health Tips',
-        'date': isTa ? 'சேமிக்கப்பட்டது: 20 நவ' : 'Saved on 20 Nov',
-        'category': 'Health',
-        'icon': Icons.favorite_rounded,
-        'iconColor': const Color(0xFFE53935),
-        'iconBg': const Color(0xFFFFEBEE),
-      },
-    ];
+    final List<Map<String, dynamic>> items = _items.map((raw) {
+      final cat = (raw['category'] ?? 'Agriculture').toString();
+      IconData icon = Icons.eco_rounded;
+      Color iconColor = const Color(0xFF16834A);
+      Color iconBg = const Color(0xFFE8F5E9);
+      if (cat == 'Schemes') {
+        icon = Icons.account_balance_rounded;
+        iconColor = const Color(0xFF5E35B1);
+        iconBg = const Color(0xFFEDE7F6);
+      } else if (cat == 'Health') {
+        icon = Icons.favorite_rounded;
+        iconColor = const Color(0xFFE53935);
+        iconBg = const Color(0xFFFFEBEE);
+      }
+      return {
+        ...raw,
+        'title': isTa ? (raw['title_ta'] ?? raw['title'] ?? '') : (raw['title'] ?? ''),
+        'date': (raw['date'] ??
+                (raw['created_at'] != null
+                    ? raw['created_at'].toString().split('T').first
+                    : (isTa ? 'சேமிக்கப்பட்டது' : 'Saved')))
+            .toString(),
+        'category': cat,
+        'icon': icon,
+        'iconColor': iconColor,
+        'iconBg': iconBg,
+      };
+    }).toList();
 
     final filtered = _activeFilter == 'All'
         ? items
@@ -112,68 +181,98 @@ class _NammaSavedScreenState extends State<NammaSavedScreen> {
 
                 // Saved Cards List
                 Expanded(
-                  child: ListView.separated(
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final item = filtered[index];
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE8ECE9), width: 1),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.02),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: item['iconBg'] as Color,
-                                borderRadius: BorderRadius.circular(14),
+                  child: _isLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                              color: Color(0xFF16834A)))
+                      : filtered.isEmpty
+                          ? Center(
+                              child: Text(
+                                isTa
+                                    ? 'சேமிக்கப்பட்ட தகவல்கள் இல்லை'
+                                    : 'No saved items yet',
+                                style: GoogleFonts.poppins(
+                                    color: Colors.grey.shade600),
                               ),
-                              child: Icon(
-                                item['icon'] as IconData,
-                                color: item['iconColor'] as Color,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['title'],
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF172B20),
-                                    ),
+                            )
+                          : ListView.separated(
+                              itemCount: filtered.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final item = filtered[index];
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 14),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                        color: const Color(0xFFE8ECE9),
+                                        width: 1),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.02),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item['date'],
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12,
-                                      color: Colors.grey.shade500,
-                                    ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: item['iconBg'] as Color,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                        ),
+                                        child: Icon(
+                                          item['icon'] as IconData,
+                                          color: item['iconColor'] as Color,
+                                          size: 24,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              item['title'].toString(),
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w600,
+                                                color:
+                                                    const Color(0xFF172B20),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              item['date'].toString(),
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: Colors.grey.shade500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Colors.grey,
+                                            size: 20),
+                                        onPressed: () =>
+                                            _deleteItem(item['id']),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
                 ),
               ],
             ),

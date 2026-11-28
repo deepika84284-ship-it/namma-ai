@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 
 class NammaHealthScreen extends StatefulWidget {
@@ -17,8 +18,16 @@ class NammaHealthScreen extends StatefulWidget {
 }
 
 class _NammaHealthScreenState extends State<NammaHealthScreen> {
-  void _callEmergency(String number) {
+  Future<void> _callEmergency(String number) async {
     final isTa = widget.language == 'ta';
+    final uri = Uri(scheme: 'tel', path: number);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        return;
+      }
+    } catch (_) {}
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
