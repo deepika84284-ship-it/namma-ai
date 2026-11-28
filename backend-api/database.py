@@ -1,4 +1,5 @@
 import os
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -7,7 +8,17 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(BASE_DIR / "namma_ai.db")))
+_default_db = BASE_DIR / "namma_ai.db"
+if os.getenv("VERCEL") or not os.access(BASE_DIR, os.W_OK):
+    _tmp_db = Path(os.getenv("DATABASE_PATH", "/tmp/namma_ai.db"))
+    if not _tmp_db.exists() and _default_db.exists():
+        try:
+            shutil.copy2(_default_db, _tmp_db)
+        except OSError:
+            pass
+    DB_PATH = _tmp_db
+else:
+    DB_PATH = Path(os.getenv("DATABASE_PATH", str(_default_db)))
 
 
 def get_conn() -> sqlite3.Connection:
