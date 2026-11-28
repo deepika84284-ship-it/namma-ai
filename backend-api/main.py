@@ -1,0 +1,88 @@
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from database import init_db
+from routers import (
+    agriculture,
+    analytics,
+    auth,
+    chat,
+    health,
+    history,
+    location,
+    notifications,
+    ocr,
+    offline,
+    profile,
+    saved,
+    schemes,
+    voice,
+)
+from services.ai_service import is_ai_configured
+from utils.security import is_firebase_configured
+
+init_db()
+
+app = FastAPI(title="Namma AI Backend", version="2.0.0")
+
+allowed_origins_env = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost,http://127.0.0.1,http://10.0.2.2",
+)
+allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(chat.router)
+app.include_router(history.router)
+app.include_router(agriculture.router)
+app.include_router(schemes.router)
+app.include_router(health.router)
+app.include_router(voice.router)
+app.include_router(ocr.router)
+app.include_router(saved.router)
+app.include_router(notifications.router)
+app.include_router(analytics.router)
+app.include_router(location.router)
+app.include_router(offline.router)
+
+
+@app.get("/health")
+def server_health():
+    return {
+        "status": "ok",
+        "service": "namma-ai-backend",
+        "ai_configured": is_ai_configured(),
+        "firebase_configured": is_firebase_configured(),
+    }
+
+
+@app.get("/api/services/daily")
+def get_daily_services():
+    return {
+        "weather": {
+            "temperature": "31°C",
+            "condition": "பகுதி மேகமூட்டம் (Partly Cloudy)",
+            "humidity": "74%",
+            "forecast": "மாலை லேசான மழைக்கு வாய்ப்பு (Light evening showers)",
+        },
+        "power_cuts": {
+            "status": "வழக்கமான விநியோகம் (Normal Supply)",
+            "scheduled": "இன்று மின்தடை இல்லை (No scheduled power cuts today)",
+        },
+        "services": [
+            {"id": "bus", "title": "Bus Timing", "title_ta": "பேருந்து நேரம்", "info": "Thanjavur - Kumbakonam every 15 mins"},
+            {"id": "phc", "title": "PHC Clinic", "title_ta": "ஆரம்ப சுகாதார நிலையம்", "info": "Open 8:00 AM - 4:00 PM (24x7 Delivery)"},
+            {"id": "esevai", "title": "e-Sevai", "title_ta": "இ-சேவை மையம்", "info": "Aadhaar, Patta, Income & Community certificates"},
+            {"id": "eb", "title": "TANGEDCO", "title_ta": "மின்சார வாரியம்", "info": "Helpline: 94987-94987"},
+        ],
+    }

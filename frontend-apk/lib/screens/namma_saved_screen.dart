@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/api_service.dart';
+
+class NammaSavedScreen extends StatefulWidget {
+  const NammaSavedScreen({
+    super.key,
+    required this.language,
+    required this.api,
+  });
+
+  final String language;
+  final ZenithApiService api;
+
+  @override
+  State<NammaSavedScreen> createState() => _NammaSavedScreenState();
+}
+
+class _NammaSavedScreenState extends State<NammaSavedScreen> {
+  String _activeFilter = 'All';
+
+  @override
+  Widget build(BuildContext context) {
+    final isTa = widget.language == 'ta';
+
+    final List<Map<String, dynamic>> items = [
+      {
+        'title': isTa ? 'இயற்கை விவசாயக் குறிப்புகள்' : 'Organic Farming Tips',
+        'date': isTa ? 'சேமிக்கப்பட்டது: 24 நவ' : 'Saved on 24 Nov',
+        'category': 'Agriculture',
+        'icon': Icons.eco_rounded,
+        'iconColor': const Color(0xFF16834A),
+        'iconBg': const Color(0xFFE8F5E9),
+      },
+      {
+        'title': isTa ? 'PM கிசான் திட்டம்' : 'PM Kisan Scheme',
+        'date': isTa ? 'சேமிக்கப்பட்டது: 23 நவ' : 'Saved on 23 Nov',
+        'category': 'Schemes',
+        'icon': Icons.account_balance_rounded,
+        'iconColor': const Color(0xFF5E35B1),
+        'iconBg': const Color(0xFFEDE7F6),
+      },
+      {
+        'title': isTa ? 'சுகாதாரக் குறிப்புகள்' : 'Health Tips',
+        'date': isTa ? 'சேமிக்கப்பட்டது: 20 நவ' : 'Saved on 20 Nov',
+        'category': 'Health',
+        'icon': Icons.favorite_rounded,
+        'iconColor': const Color(0xFFE53935),
+        'iconBg': const Color(0xFFFFEBEE),
+      },
+    ];
+
+    final filtered = _activeFilter == 'All'
+        ? items
+        : items.where((i) => i['category'] == _activeFilter).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FAF5),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF172B20)),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          isTa ? 'சேமிக்கப்பட்ட தகவல்' : 'Saved Information',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF172B20),
+          ),
+        ),
+      ),
+      body: Stack(
+        children: [
+          // Bottom rural landscape
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Opacity(
+              opacity: 0.9,
+              child: Image.asset(
+                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
+                fit: BoxFit.cover,
+                height: 140,
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Filter Chips Row: All, Agriculture, Schemes (Overflow-safe)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip('All', isTa ? 'அனைத்தும்' : 'All'),
+                      const SizedBox(width: 10),
+                      _buildFilterChip('Agriculture', isTa ? 'விவசாயம்' : 'Agriculture'),
+                      const SizedBox(width: 10),
+                      _buildFilterChip('Schemes', isTa ? 'திட்டங்கள்' : 'Schemes'),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Saved Cards List
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final item = filtered[index];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: const Color(0xFFE8ECE9), width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: item['iconBg'] as Color,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                item['icon'] as IconData,
+                                color: item['iconColor'] as Color,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item['title'],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF172B20),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item['date'],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String key, String label) {
+    final bool isSelected = _activeFilter == key;
+    return GestureDetector(
+      onTap: () => setState(() => _activeFilter = key),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF16834A) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF16834A) : const Color(0xFFE2EAE4),
+            width: 1.2,
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? Colors.white : const Color(0xFF172B20),
+          ),
+        ),
+      ),
+    );
+  }
+}

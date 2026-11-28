@@ -1,0 +1,28 @@
+# Secrets & local env
+.env
+*.env
+backend-api/.env
+
+# Python / Backend
+backend-api/venv/
+**/__pycache__/
+*.pyc
+*.db
+*.sqlite3
+
+# Flutter / Android
+frontend-apk/build/
+frontend-apk/.dart_tool/
+frontend-apk/.flutter-plugins
+frontend-apk/.flutter-plugins-dependencies
+frontend-apk/android/.gradle/
+frontend-apk/android/app/build/
+*.apk
+*.aab
+
+# Node / Web
+namma-ai-web/node_modules/
+namma-ai-web/dist/
+
+# Temporary root device screenshots
+/*.png
