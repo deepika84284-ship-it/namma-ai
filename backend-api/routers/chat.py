@@ -17,23 +17,25 @@ async def chat_endpoint(
     user_id: Optional[int] = Depends(get_optional_user_id),
 ):
     start_time = time.time()
-    conn = get_conn()
-
-    # RAG lookup: search schemes or crop knowledge for grounded context
+    conn = None
     rag_context = ""
     sources = []
     q_lower = payload.query_text.lower()
-    schemes = conn.execute("SELECT title, title_ta, benefit, eligibility FROM schemes").fetchall()
-    for s in schemes:
-        if any(term in q_lower for term in [s["title"].lower(), s["title_ta"], "திட்டம்", "scheme", "kisan", "insurance"]):
-            rag_context += f"Verified Scheme: {s['title']} ({s['title_ta']}). Benefit: {s['benefit']}. Eligibility: {s['eligibility']}\n"
-            sources.append(f"{s['title_ta']} ({s['title']})")
+    try:
+        conn = get_conn()
+        schemes = conn.execute("SELECT title, title_ta, benefit, eligibility FROM schemes").fetchall()
+        for s in schemes:
+            if any(term in q_lower for term in [s["title"].lower(), s["title_ta"], "திட்டம்", "scheme", "kisan", "insurance"]):
+                rag_context += f"Verified Scheme: {s['title']} ({s['title_ta']}). Benefit: {s['benefit']}. Eligibility: {s['eligibility']}\n"
+                sources.append(f"{s['title_ta']} ({s['title']})")
 
-    crops = conn.execute("SELECT crop_name, crop_ta, advisory FROM crops").fetchall()
-    for c in crops:
-        if c["crop_name"].lower() in q_lower or c["crop_ta"] in payload.query_text or "பயிர்" in payload.query_text:
-            rag_context += f"Crop Guide: {c['crop_name']} ({c['crop_ta']}). Advisory: {c['advisory']}\n"
-            sources.append(f"TNAU Agri Advisory - {c['crop_ta']}")
+        crops = conn.execute("SELECT crop_name, crop_ta, advisory FROM crops").fetchall()
+        for c in crops:
+            if c["crop_name"].lower() in q_lower or c["crop_ta"] in payload.query_text or "பயிர்" in payload.query_text:
+                rag_context += f"Crop Guide: {c['crop_name']} ({c['crop_ta']}). Advisory: {c['advisory']}\n"
+                sources.append(f"TNAU Agri Advisory - {c['crop_ta']}")
+    except Exception:
+        pass
 
     if not sources:
         sources.append("TNAU Agritech Portal & Tamil Nadu Government e-Sevai Service")
@@ -46,9 +48,10 @@ async def chat_endpoint(
             response_length=payload.response_length or "simple",
             context_text=rag_context if rag_context else None,
         )
-    except RuntimeError as exc:
-        conn.close()
-        raise HTTPException(status_code=503, detail=str(exc))
+    except Exception as exc:
+        if conn is not None:
+            conn.close()
+        raise HTTPException(status_code=503, detail=f"AI error: {exc}")
 
     elapsed_ms = int((time.time() - start_time) * 1000)
     now = datetime.now(timezone.utc).isoformat()
@@ -65,6 +68,8 @@ async def chat_endpoint(
         "response_time_ms": elapsed_ms,
     }
     try:
+        if conn is None:
+            conn = get_conn()
         cur = conn.cursor()
         cur.execute(
             """
@@ -91,5 +96,6 @@ async def chat_endpoint(
     except Exception:
         pass
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
     return row

@@ -64,7 +64,7 @@ app.include_router(offline.router)
 def root():
     return {
         "app": "Namma AI Backend",
-        "version": "2.0.0",
+        "version": "2.0.1",
         "status": "running",
         "health": "/health",
         "docs": "/docs",
