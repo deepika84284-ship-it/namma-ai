@@ -1,12 +1,20 @@
 import base64
 import os
+import re
 from typing import Optional
 
 import httpx
 
 
+def _clean_env(name: str, default: str = "") -> str:
+    raw = os.getenv(name, default)
+    # Remove accidental newlines, escaped \n/\r, quotes, and whitespace from Vercel env vars
+    cleaned = raw.replace("\\n", "").replace("\\r", "").strip().strip('"').strip("'")
+    return re.sub(r"\s+", "", cleaned)
+
+
 def is_ai_configured() -> bool:
-    key = os.getenv("AI_MODEL_API_KEY", "").strip()
+    key = _clean_env("AI_MODEL_API_KEY")
     return bool(key and key != "your_ai_key_here")
 
 
@@ -23,14 +31,14 @@ async def ask_ai_model(
     Calls the configured Gemini REST API using AI_MODEL_API_KEY from environment.
     Supports multimodal queries, document analysis, and response length controls.
     """
-    api_key = os.getenv("AI_MODEL_API_KEY", "").strip()
+    api_key = _clean_env("AI_MODEL_API_KEY")
     if not api_key or api_key == "your_ai_key_here":
         raise RuntimeError(
             "AI_MODEL_API_KEY is not configured in backend-api/.env. "
             "Please add a valid Gemini API key to enable live AI responses."
         )
 
-    model = os.getenv("AI_MODEL_NAME", "gemini-flash-lite-latest").strip() or "gemini-flash-lite-latest"
+    model = _clean_env("AI_MODEL_NAME", "gemini-flash-lite-latest") or "gemini-flash-lite-latest"
     lang_instruction = (
         "Respond clearly in simple, natural Tamil (தமிழ்) suitable for rural users. "
         "Also understand Tanglish (Tamil written in English) seamlessly."
