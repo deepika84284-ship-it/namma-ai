@@ -13,9 +13,100 @@ def _clean_env(name: str, default: str = "") -> str:
     return re.sub(r"\s+", "", cleaned)
 
 
+def _is_valid_key(key: str) -> bool:
+    return bool(key and key not in ("your_ai_key_here", "your_groq_key_here"))
+
+
 def is_ai_configured() -> bool:
-    key = _clean_env("AI_MODEL_API_KEY")
-    return bool(key and key != "your_ai_key_here")
+    gemini_key = _clean_env("AI_MODEL_API_KEY")
+    groq_key = _clean_env("GROQ_API_KEY")
+    return _is_valid_key(gemini_key) or _is_valid_key(groq_key)
+
+
+async def _ask_gemini(
+    api_key: str,
+    full_prompt: str,
+    image_bytes: Optional[bytes] = None,
+    image_mime: Optional[str] = None,
+) -> str:
+    model = _clean_env("AI_MODEL_NAME", "gemini-flash-lite-latest") or "gemini-flash-lite-latest"
+    parts = [{"text": full_prompt}]
+    if image_bytes and image_mime:
+        parts.append(
+            {
+                "inline_data": {
+                    "mime_type": image_mime,
+                    "data": base64.b64encode(image_bytes).decode("ascii"),
+                }
+            }
+        )
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "X-goog-api-key": api_key,
+    }
+    async with httpx.AsyncClient(timeout=35.0) as client:
+        resp = await client.post(url, headers=headers, json={"contents": [{"parts": parts}]})
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Gemini error ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            raise RuntimeError("Gemini returned no candidates.")
+        text_parts = candidates[0].get("content", {}).get("parts", [])
+        answer = "".join(p.get("text", "") for p in text_parts).strip()
+        if not answer:
+            raise RuntimeError("Gemini returned an empty response.")
+        return answer
+
+
+async def _ask_groq(
+    api_key: str,
+    system_prompt: str,
+    user_prompt: str,
+    image_bytes: Optional[bytes] = None,
+    image_mime: Optional[str] = None,
+) -> str:
+    model = _clean_env("GROQ_MODEL_NAME", "openai/gpt-oss-120b") or "openai/gpt-oss-120b"
+    user_content: object = user_prompt
+    if image_bytes and image_mime:
+        model = _clean_env("GROQ_VISION_MODEL_NAME", "meta-llama/llama-4-scout-17b-16e-instruct") or "meta-llama/llama-4-scout-17b-16e-instruct"
+        b64 = base64.b64encode(image_bytes).decode("ascii")
+        user_content = [
+            {"type": "text", "text": user_prompt},
+            {"type": "image_url", "image_url": {"url": f"data:{image_mime};base64,{b64}"}},
+        ]
+
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content},
+        ],
+        "temperature": 0.4,
+        "max_tokens": 900,
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    async with httpx.AsyncClient(timeout=35.0) as client:
+        resp = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers=headers,
+            json=payload,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Groq error ({resp.status_code}): {resp.text[:300]}")
+        data = resp.json()
+        choices = data.get("choices") or []
+        if not choices:
+            raise RuntimeError("Groq returned no choices.")
+        answer = (choices[0].get("message", {}).get("content") or "").strip()
+        if not answer:
+            raise RuntimeError("Groq returned an empty response.")
+        return answer
 
 
 async def ask_ai_model(
@@ -28,17 +119,20 @@ async def ask_ai_model(
     image_mime: Optional[str] = None,
 ) -> str:
     """
-    Calls the configured Gemini REST API using AI_MODEL_API_KEY from environment.
-    Supports multimodal queries, document analysis, and response length controls.
+    Calls Google Gemini (primary) and falls back to Groq open-source Llama models
+    when GROQ_API_KEY is configured. Supports multimodal queries, document analysis,
+    and Namma AI role/language/length controls.
     """
-    api_key = _clean_env("AI_MODEL_API_KEY")
-    if not api_key or api_key == "your_ai_key_here":
-        raise RuntimeError(
-            "AI_MODEL_API_KEY is not configured in backend-api/.env. "
-            "Please add a valid Gemini API key to enable live AI responses."
-        )
+    gemini_key = _clean_env("AI_MODEL_API_KEY")
+    groq_key = _clean_env("GROQ_API_KEY")
+    has_gemini = _is_valid_key(gemini_key)
+    has_groq = _is_valid_key(groq_key)
 
-    model = _clean_env("AI_MODEL_NAME", "gemini-flash-lite-latest") or "gemini-flash-lite-latest"
+    if not has_gemini and not has_groq:
+        raise RuntimeError(
+            "No AI key is configured. Add AI_MODEL_API_KEY (Gemini) or GROQ_API_KEY (Groq) "
+            "in backend-api/.env or Vercel environment variables."
+        )
     lang_instruction = (
         "Respond clearly in simple, natural Tamil (தமிழ்) suitable for rural users. "
         "Also understand Tanglish (Tamil written in English) seamlessly."
@@ -72,33 +166,39 @@ async def ask_ai_model(
         ),
     }.get(system_role, "You are Namma AI, a helpful rural Tamil & English voice and chat assistant.")
 
-    full_prompt = f"{role_prefix}\n{lang_instruction}\n{length_instruction}"
-    if context_text:
-        full_prompt += f"\n\nDocument/Reference Context:\n{context_text}"
-    full_prompt += f"\n\nUser Question: {prompt}"
+    system_prompt = f"{role_prefix}\n{lang_instruction}\n{length_instruction}"
+    user_prompt = f"Document/Reference Context:\n{context_text}\n\nUser Question: {prompt}" if context_text else f"User Question: {prompt}"
+    full_prompt = f"{system_prompt}\n\n{user_prompt}"
 
-    parts = [{"text": full_prompt}]
-    if image_bytes and image_mime:
-        parts.append(
-            {
-                "inline_data": {
-                    "mime_type": image_mime,
-                    "data": base64.b64encode(image_bytes).decode("ascii"),
-                }
-            }
-        )
+    last_error: Optional[Exception] = None
+    if has_gemini:
+        try:
+            return await _ask_gemini(
+                api_key=gemini_key,
+                full_prompt=full_prompt,
+                image_bytes=image_bytes,
+                image_mime=image_mime,
+            )
+        except Exception as exc:
+            last_error = exc
+            if not has_groq:
+                raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    async with httpx.AsyncClient(timeout=25.0) as client:
-        resp = await client.post(url, json={"contents": [{"parts": parts}]})
-        if resp.status_code >= 400:
-            raise RuntimeError(f"AI provider error ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
-        candidates = data.get("candidates") or []
-        if not candidates:
-            raise RuntimeError("AI provider returned no candidates.")
-        text_parts = candidates[0].get("content", {}).get("parts", [])
-        answer = "".join(p.get("text", "") for p in text_parts).strip()
-        if not answer:
-            raise RuntimeError("AI provider returned an empty response.")
-        return answer
+    if has_groq:
+        try:
+            return await _ask_groq(
+                api_key=groq_key,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                image_bytes=image_bytes,
+                image_mime=image_mime,
+            )
+        except Exception as exc:
+            if last_error is not None:
+                raise RuntimeError(
+                    f"Primary (Gemini) & fallback (Groq) failed: "
+                    f"{type(last_error).__name__}: {last_error} | {type(exc).__name__}: {exc}"
+                ) from exc
+            raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
+
+    raise RuntimeError(str(last_error) if last_error else "No AI provider available.")

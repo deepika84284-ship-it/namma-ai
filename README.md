@@ -43,7 +43,7 @@ Rural communities frequently face barriers when trying to access critical, time-
 | **Voice Processing** | `speech_to_text`, `flutter_tts` | On-device Tamil/English voice input and audio output |
 | **Local Storage** | SQLite (`sqflite` / `sqlite3`) | Offline caching on mobile and backend database |
 | **Cloud Services** | Firebase & Supabase | Auth, push notifications (FCM), and cloud data services |
-| **Deployment** | Render (`render.yaml`, `Procfile`) | Managed backend hosting |
+| **Deployment** | Vercel | Backend API hosting |
 
 ### Prerequisites
 - **Python**: 3.10 or higher
@@ -66,7 +66,6 @@ namma-ai/
 │   ├── main.py                 # FastAPI application entry point
 │   ├── models.py               # Data models
 │   ├── namma_routes.py         # Additional route definitions
-│   ├── Procfile                # Process startup command
 │   ├── requirements.txt        # Python dependencies
 │   └── schemas.py              # Pydantic request/response schemas
 │
@@ -83,7 +82,6 @@ namma-ai/
 │   └── pubspec.yaml            # Flutter dependencies & assets
 │
 ├── .gitignore
-├── render.yaml                 # Render deployment config for backend-api
 └── README.md
 ```
 
@@ -173,10 +171,11 @@ namma-ai/
 
 ---
 
-## 6. Deployment (`render.yaml`)
+## 6. Deployment (Vercel)
 
-`render.yaml` is configured to deploy `backend-api` as a Python web service on Render:
-- **Root Directory**: `backend-api`
-- **Build Command**: `pip install -r requirements.txt`
-- **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- **Health Check Path**: `/health`
+The app uses the backend API hosted on Vercel:
+- **API URL**: `https://namma-ai-xi.vercel.app`
+- **Health Check URL**: `https://namma-ai-xi.vercel.app/health`
+- **Client Configuration**: `frontend-apk/lib/services/api_service.dart`
+
+Manage backend deployments and environment variables in the existing Vercel project.
