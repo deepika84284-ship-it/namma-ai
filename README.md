@@ -20,36 +20,87 @@ Rural communities frequently face barriers when trying to access critical, time-
 
 ---
 
-## 2. Core Features
+## 2. Mobile App UI, Color Theme & Screen Flow (`frontend-apk/`)
 
-- **Tamil Voice-First Interface**: Tamil Speech-to-Text (`speech_to_text`) and Text-to-Speech (`flutter_tts`) for hands-free interaction.
-- **AI Chat & Multimodal Q&A**: Context-aware FastAPI backend powered by Gemini (`AI_MODEL_API_KEY` / `AI_MODEL_NAME`) for rural, agriculture, health, and scheme queries.
-- **Agricultural & Crop Disease Support**: Crop advisory, disease guidance, and daily services (weather, power status, bus timings, PHC, e-Sevai).
-- **Government Welfare Schemes**: Browse and query rural and agricultural welfare schemes.
-- **Document OCR & Saved Items**: Scan/process documents via `/ocr` and bookmark important responses.
-- **Offline-First Storage**: On-device SQLite caching (`sqflite`) paired with backend SQLite persistence (`namma_ai.db`).
-- **Auth, Notifications & Cloud Sync**: Firebase Authentication, Firebase Cloud Messaging (FCM), and Supabase integration.
+*(This section documents the exact design system, color palette, screens, and app logic used in `frontend-apk/` for generating UI mockups, screen illustrations, and redesign concepts.)*
+
+### A. Brand & Color Palette (`lib/theme/namma_theme.dart` & `lib/main.dart`)
+- **Theme Style**: Warm, nature-inspired **Rural Emerald & Harvest Gold** Material 3 light theme (`useMaterial3: true`), designed for high outdoor readability and friendly accessibility for Tamil/rural users.
+- **Typography**: `Plus Jakarta Sans` (`google_fonts`), paired with clear Tamil (`தமிழ்`) and English bilingual labels.
+- **Core Colors**:
+
+| Token | Hex | Usage |
+| :--- | :--- | :--- |
+| **Deep Emerald** | `#0F5132` | Deep brand accents, shadow tint, headers |
+| **Primary Green** | `#16834A` / `#16A34A` | Primary buttons, active bottom-nav tab, Material 3 seed |
+| **Leaf Green** | `#198754` | Secondary green accents, status badges |
+| **Dark Green** | `#075B36` | High-contrast dark green text/icons |
+| **Light Green** | `#E7F5E9` / `#DCFCE7` | Active pill backgrounds, icon containers, soft mint highlights |
+| **Scaffold / Mint Bg** | `#F7FAF5` / `#F4F8F5` | App background canvas (soft off-white mint) |
+| **Pure White** | `#FFFFFF` | Floating cards, bottom nav bar, dialogs |
+| **Hairline Border** | `#E2EAE4` | Subtle card & nav borders |
+| **Accent Yellow / Harvest Gold** | `#F5C542` / `#F59E0B` | Highlights, weather/alert badges, gold accents |
+| **Splash Sky Blue** | `#7DD3FC` | Top gradient on splash screen (`#7DD3FC` → `#DCFCE7` → `#16A34A`) |
+| **Text Dark** | `#122318` | Primary readable headings & body text |
+| **Text Muted** | `#53695A` | Subtitles, secondary labels, timestamps |
+
+- **Shapes & Elevation**:
+  - Cards: `16px–24px` rounded corners with subtle emerald-tinted shadows (`NammaShadows.card`).
+  - Floating 4-tab Bottom Navigation Bar: `28px` pill container with `#E2EAE4` border and `#E8F5E9` active tab highlight.
+  - Dialogs (e.g., App Update Dialog): `24px` rounded white modal with `#DCFCE7` header icon badge and full-width emerald CTA.
+
+### B. Existing Visual Assets (`frontend-apk/assets/`)
+- `assets/images/namma_ai_logo.png` — App logo
+- `assets/ui_pack/robot_mascot.gif` — Animated Namma AI mascot
+- `assets/ui_pack/farmer_illustration.png` — Farmer onboarding/login illustration
+- `assets/ui_pack/Airy Paddy Fields with Countryside Hut.png` — Rural paddy field banner
+- `assets/ui_pack/Misty Pastoral Rice Fields and Hut.png` — Pastoral rice fields banner
+- `assets/ui_pack/Serene Green Voice Assistant Landscape.png` — Voice assistant hero illustration
+- `assets/ui_pack/Eco-Farming Technology Landscape.png` — Eco-farming tech illustration
+
+### C. App Startup, Navigation Flow & Screen Logic
+1. **App Launch (`NammaSplashScreen`) & Auto-Update Check**:
+   - Gradient sky-to-emerald splash (`#7DD3FC` → `#DCFCE7` → `#16A34A`) with floating logo and *"Ask • Learn • Grow"*.
+   - Immediately calls `GET /api/app/update` on open; if a newer APK version exists, displays **`NammaUpdateDialog`** (`lib/widgets/app_update_dialog.dart`) with version diff (`v1.0.0 → v1.x.x`), Tamil/English release notes, optional **Required Update** lock, and one-tap APK download.
+2. **Language Selection (`NammaLanguageScreen`)**:
+   - First-launch bilingual selector: **தமிழ் (Tamil)** or **English**.
+3. **Onboarding & Auth (`NammaOnboardingScreen`)**:
+   - Farmer illustration hero, Google / Firebase Sign-In or Guest mode, village & profile setup.
+4. **Main Shell — 4-Tab Floating Bottom Navigation**:
+   - **Home (`NammaHomeScreen`)**: Personalized Tamil/English greeting, local weather & village card, quick voice/chat prompt chips, daily rural services shortcut, recent queries, offline cache counter.
+   - **Explore (`NammaExploreScreen`)**: Grid of all rural AI tools and services.
+   - **History (`NammaHistoryScreen`)**: Past voice & text Q&A history (synced online + cached locally in SQLite).
+   - **Profile (`namma_helplines_profile_screens.dart`)**: User village/language settings, emergency helplines (`108`, `104`, etc.), and sign-out.
+5. **Dedicated Feature Screens (`frontend-apk/lib/screens/`)**:
+   - **Voice Assistant (`NammaVoiceScreen`)**: Large mic pulse UI with Tamil STT (`speech_to_text`) and spoken TTS (`flutter_tts`) responses.
+   - **AI Chat (`NammaChatScreen`)**: Conversational chat bubbles with quick rural prompts and voice playback.
+   - **Agriculture & Welfare Schemes (`NammaAgriSchemesScreen`)**: Crop advisories (Paddy, Banana, etc.) and searchable PM-KISAN / TN welfare scheme eligibility cards.
+   - **Crop Disease Inspector (`NammaDiseaseScreen`)**: Upload/capture leaf/crop photo for AI diagnosis & remedies.
+   - **Document OCR (`NammaOcrScreen`)**: Scan government notices, patta/chitta, or certificates and ask AI questions about them.
+   - **Health Awareness (`NammaHealthScreen`)**: First-aid/ORS guides with mandatory `108` / `104` medical helpline disclaimer.
+   - **Daily Services (`NammaDailyServicesScreen`)**: Weather forecast, power supply status, bus timings, PHC clinic, and e-Sevai info.
+   - **Nearby Centers (`NammaLocationScreen`)**: Nearby PHC, e-Sevai/CSC, and Uzhavar Santhai directory.
+   - **Saved & Offline (`NammaSavedScreen`, `NammaOfflineScreen`)**: Bookmarked answers and offline SQLite (`namma_ai_offline.db`) mode.
+   - **Notifications & Analytics (`NammaNotificationsScreen`, `NammaAnalyticsScreen`)**: Push alerts (FCM) and usage insights.
+
+### D. Online / Offline & AI Architecture
+- **Live Backend**: `https://namma-ai-xi.vercel.app` (`ZenithApiService` in `lib/services/api_service.dart`).
+- **Offline Storage**: `sqflite` (`LocalDbService` in `lib/services/local_db_service.dart`) caches agriculture guides, schemes, and chat history in `namma_ai_offline.db`.
+- **AI Engine (`backend-api/services/ai_service.py`)**: Google Gemini (`AI_MODEL_API_KEY`) as primary multimodal AI + Groq open-source LLM (`GROQ_API_KEY`, default `openai/gpt-oss-120b`) as automatic fallback.
 
 ---
 
 ## 3. Tech Stack & Prerequisites
 
-### Tech Stack
 | Component | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Mobile Client (`frontend-apk/`)** | Flutter (Dart) | Android mobile application & APK builds |
-| **Backend & API (`backend-api/`)** | Python, FastAPI, Uvicorn | REST API server, AI orchestration, and SQLite persistence |
-| **AI & NLP** | Gemini API (`AI_MODEL_NAME`) | Context-aware Q&A and conversational assistance |
+| **Mobile Client (`frontend-apk/`)** | Flutter (Dart `^3.14.0`) | Android mobile application & APK builds |
+| **Backend & API (`backend-api/`)** | Python 3.11, FastAPI, Uvicorn | REST API server, AI orchestration, and SQLite persistence |
+| **AI & NLP** | Google Gemini + Groq Fallback | Context-aware Tamil/English Q&A, crop vision, and OCR |
 | **Voice Processing** | `speech_to_text`, `flutter_tts` | On-device Tamil/English voice input and audio output |
 | **Local Storage** | SQLite (`sqflite` / `sqlite3`) | Offline caching on mobile and backend database |
 | **Cloud Services** | Firebase & Supabase | Auth, push notifications (FCM), and cloud data services |
-| **Deployment** | Vercel | Backend API hosting |
-
-### Prerequisites
-- **Python**: 3.10 or higher
-- **Flutter SDK**: 3.19.0 or higher (Dart SDK `^3.14.0` per `frontend-apk/pubspec.yaml`)
-- **Android SDK / Command-Line Tools**: For building and running Android APKs
-- **Git**: For version control
+| **Deployment** | Vercel (`vercel.json`) / Render (`render.yaml`) | Managed backend hosting |
 
 ---
 
@@ -58,30 +109,34 @@ Rural communities frequently face barriers when trying to access critical, time-
 ```text
 namma-ai/
 ├── backend-api/
-│   ├── routers/                # API route modules (auth, chat, agriculture, schemes, health, voice, ocr, offline, etc.)
-│   ├── services/               # AI service integration (ai_service.py)
+│   ├── routers/                # API route modules (auth, chat, agriculture, schemes, health, voice, ocr, offline, app_update, etc.)
+│   ├── services/               # AI service integration (ai_service.py: Gemini + Groq fallback)
 │   ├── utils/                  # Security & Firebase verification utilities
 │   ├── .env.example            # Environment variable template
-│   ├── database.py             # SQLite initialization & helpers
+│   ├── database.py             # SQLite initialization & seed data
 │   ├── main.py                 # FastAPI application entry point
 │   ├── models.py               # Data models
 │   ├── namma_routes.py         # Additional route definitions
+│   ├── Procfile                # Process startup command
 │   ├── requirements.txt        # Python dependencies
-│   └── schemas.py              # Pydantic request/response schemas
+│   ├── schemas.py              # Pydantic request/response schemas
+│   └── vercel.json             # Vercel serverless config for FastAPI
 │
 ├── frontend-apk/
 │   ├── android/                # Android Gradle & manifest configuration
-│   ├── assets/                 # Images and UI pack illustrations
+│   ├── assets/                 # App logo and UI pack illustrations
 │   ├── lib/
-│   │   ├── screens/            # App screens (home, voice, chat, agri/schemes, disease, health, ocr, offline, etc.)
+│   │   ├── screens/            # App screens (splash, language, onboarding, home, voice, chat, agri/schemes, disease, health, ocr, offline, etc.)
 │   │   ├── services/           # API, auth, FCM, local SQLite, and Supabase services
-│   │   ├── theme/              # App theme configuration
-│   │   └── main.dart           # Flutter entry point
+│   │   ├── theme/              # NammaColors, NammaShadows, and Tamil/English strings
+│   │   ├── widgets/            # Reusable widgets (app_update_dialog.dart)
+│   │   └── main.dart           # Flutter entry point & startup update check
 │   ├── supabase/               # Supabase functions and migrations
 │   ├── test/                   # Flutter widget & integration tests
 │   └── pubspec.yaml            # Flutter dependencies & assets
 │
 ├── .gitignore
+├── render.yaml                 # Render deployment config for backend-api
 └── README.md
 ```
 
@@ -91,91 +146,49 @@ namma-ai/
 
 ### A. Backend API (`backend-api/`)
 
-1. **Navigate to the backend directory**:
-   ```bash
-   cd backend-api
-   ```
-
-2. **Create and activate a virtual environment**:
+1. **Create and activate a virtual environment**:
    ```powershell
-   # Windows (PowerShell)
+   cd backend-api
    python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-   ```bash
-   # Linux / macOS
-   python3 -m venv venv
-   source venv/bin/activate
+   .\venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure environment variables**:
-   Copy `.env.example` to `.env` and fill in your credentials:
-   ```bash
-   cp .env.example .env
-   ```
-   Key variables in `backend-api/.env.example`:
+2. **Configure environment variables**:
+   Copy `backend-api/.env.example` to `backend-api/.env` and fill in your keys:
    ```env
-   AI_MODEL_API_KEY=your_ai_key_here
-   AI_MODEL_NAME=gemini-2.5-flash
-   FIREBASE_CREDENTIALS_PATH=./firebase-admin.json
-   JWT_SECRET=change-this-to-a-long-random-secret
-   ALLOWED_ORIGINS=http://localhost,http://127.0.0.1,http://10.0.2.2
+   AI_MODEL_API_KEY=your_gemini_key_here
+   AI_MODEL_NAME=gemini-flash-latest
+   GROQ_API_KEY=your_groq_key_here
+   GROQ_MODEL_NAME=openai/gpt-oss-120b
+   ALLOWED_ORIGINS=*
    DATABASE_PATH=./namma_ai.db
    ```
 
-5. **Run the FastAPI server**:
-   ```bash
-   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+3. **Run the FastAPI server**:
+   ```powershell
+   cd backend-api
+   .\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
    ```
-   - Health check: `http://localhost:8000/health`
-   - Interactive API docs: `http://localhost:8000/docs`
+   - Health check: `http://127.0.0.1:8000/health`
+   - Interactive API docs: `http://127.0.0.1:8000/docs`
+   - App update check: `http://127.0.0.1:8000/api/app/update`
 
 ---
 
 ### B. Mobile App (`frontend-apk/`)
 
-1. **Navigate to the mobile directory**:
+1. **Install Flutter dependencies**:
    ```bash
    cd frontend-apk
-   ```
-
-2. **Install Flutter dependencies**:
-   ```bash
    flutter pub get
    ```
 
-3. **Configure Firebase (if using Auth / FCM)**:
+2. **Configure Firebase**:
    - Place your `google-services.json` file inside `frontend-apk/android/app/`.
 
-4. **Verify toolchain**:
-   ```bash
-   flutter doctor
-   ```
-
-5. **Run in debug mode**:
+3. **Run or Build Release APK**:
    ```bash
    flutter run
-   ```
-
-6. **Build release APK**:
-   ```bash
    flutter build apk --release
    ```
-   The generated APK will be output to:
-   `frontend-apk/build/app/outputs/flutter-apk/app-release.apk`
-
----
-
-## 6. Deployment (Vercel)
-
-The app uses the backend API hosted on Vercel:
-- **API URL**: `https://namma-ai-xi.vercel.app`
-- **Health Check URL**: `https://namma-ai-xi.vercel.app/health`
-- **Client Configuration**: `frontend-apk/lib/services/api_service.dart`
-
-Manage backend deployments and environment variables in the existing Vercel project.
+   Output APK: `frontend-apk/build/app/outputs/flutter-apk/app-release.apk`

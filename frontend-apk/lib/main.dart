@@ -19,6 +19,7 @@ import 'screens/namma_onboarding_screen.dart';
 import 'screens/namma_saved_screen.dart';
 import 'screens/namma_splash_screen.dart';
 import 'screens/namma_voice_screen.dart';
+import 'screens/namma_weather_screen.dart';
 import 'services/api_service.dart';
 import 'services/auth_service.dart';
 import 'services/fcm_service.dart';
@@ -473,6 +474,16 @@ class _NammaAiAppState extends State<NammaAiApp> {
               language: _language,
               api: _api,
               dataService: _dataService,
+            ),
+          ),
+        );
+        break;
+      case 'weather':
+        _navKey.currentState?.push(
+          MaterialPageRoute(
+            builder: (_) => NammaWeatherScreen(
+              language: _language,
+              api: _api,
             ),
           ),
         );

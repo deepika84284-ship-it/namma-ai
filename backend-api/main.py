@@ -22,8 +22,10 @@ from routers import (
     saved,
     schemes,
     voice,
+    weather,
 )
 from services.ai_service import is_ai_configured
+from services.weather_service import get_live_weather
 from utils.security import is_firebase_configured
 
 init_db()
@@ -60,6 +62,7 @@ app.include_router(analytics.router)
 app.include_router(location.router)
 app.include_router(offline.router)
 app.include_router(app_update.router)
+app.include_router(weather.router)
 
 
 @app.get("/")
@@ -84,13 +87,20 @@ def server_health():
 
 
 @app.get("/api/services/daily")
-def get_daily_services():
+async def get_daily_services(city: str = "Thanjavur"):
+    live_weather = await get_live_weather(city=city)
     return {
         "weather": {
-            "temperature": "31°C",
-            "condition": "பகுதி மேகமூட்டம் (Partly Cloudy)",
-            "humidity": "74%",
-            "forecast": "மாலை லேசான மழைக்கு வாய்ப்பு (Light evening showers)",
+            "location": live_weather["location"],
+            "temperature": live_weather["temperature"],
+            "temp_c": live_weather["temp_c"],
+            "condition": live_weather["condition"],
+            "humidity": live_weather["humidity"],
+            "wind_kmh": live_weather["wind_kmh"],
+            "rain_chance": live_weather["rain_chance"],
+            "emoji": live_weather["emoji"],
+            "forecast": live_weather["farming_tip_ta"],
+            "live": live_weather["live"],
         },
         "power_cuts": {
             "status": "வழக்கமான விநியோகம் (Normal Supply)",

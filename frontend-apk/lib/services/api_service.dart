@@ -325,6 +325,20 @@ class ZenithApiService {
 
   Future<Map<String, dynamic>> getDailyServices() => _get('/api/services/daily');
 
+  // /api/weather
+  Future<Map<String, dynamic>> getWeather({
+    String city = 'Thanjavur',
+    double? lat,
+    double? lon,
+  }) {
+    final params = <String, String>{'city': city};
+    if (lat != null) params['lat'] = lat.toString();
+    if (lon != null) params['lon'] = lon.toString();
+    final qs =
+        '?${params.entries.map((e) => '${e.key}=${Uri.encodeComponent(e.value)}').join('&')}';
+    return _get('/api/weather$qs');
+  }
+
   // /api/app/update
   Future<Map<String, dynamic>> checkAppUpdate({
     required String currentVersion,

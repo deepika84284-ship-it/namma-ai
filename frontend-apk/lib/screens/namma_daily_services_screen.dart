@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import 'namma_weather_screen.dart';
 
 class NammaDailyServicesScreen extends StatefulWidget {
   const NammaDailyServicesScreen({
@@ -18,6 +19,21 @@ class NammaDailyServicesScreen extends StatefulWidget {
 }
 
 class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
+  Map<String, dynamic>? _liveWeather;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLiveWeather();
+  }
+
+  Future<void> _fetchLiveWeather() async {
+    try {
+      final w = await widget.api.getWeather();
+      if (mounted) setState(() => _liveWeather = w);
+    } catch (_) {}
+  }
+
   void _showServiceModal(String title, String content) {
     final isTa = widget.language == 'ta';
     showModalBottomSheet(
@@ -161,40 +177,57 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
                         ),
                       ),
                       _buildColoredTile(
-                        emoji: '⛅',
+                        emoji: (_liveWeather?['emoji'] ?? '⛅').toString(),
                         title: isTa ? 'வானிலை தகவல்' : 'Weather Info',
                         bgColor: const Color(0xFFE4F7FF),
-                        onTap: () => _showServiceModal(
-                          isTa
-                              ? 'இன்றைய வானிலை முன்னறிப்பு'
-                              : 'Live Weather Forecast',
-                          isTa
-                              ? '• வெப்பநிலை: 29°C (பகுதி மேகமூட்டம்)\n• ஈரப்பதம்: 74%\n• மழை வாய்ப்பு: மாலை 4 மணிக்கு மேல் 30% லேசான மழை வாய்ப்பு'
-                              : '• Temperature: 29°C (Partly Cloudy)\n• Humidity: 74%\n• Precipitation: 30% chance of light evening showers',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NammaWeatherScreen(
+                              language: widget.language,
+                              api: widget.api,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
                   Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                    child: InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => NammaWeatherScreen(
+                            language: widget.language,
+                            api: widget.api,
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: const Color(0xFFE7F2EB)),
-                      ),
-                      child: Text(
-                        isTa
-                            ? 'இன்று: 29°C • பகுதி மேகமூட்டம் 🌤️'
-                            : 'Today: 29°C • Partly Cloudy 🌤️',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF4C6356),
+                      borderRadius: BorderRadius.circular(99),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0xFFE7F2EB)),
+                        ),
+                        child: Text(
+                          _liveWeather != null
+                              ? (isTa
+                                  ? '${_liveWeather!['location']}: ${_liveWeather!['temperature']} • ${_liveWeather!['condition_ta']} ${_liveWeather!['emoji']}'
+                                  : '${_liveWeather!['location']}: ${_liveWeather!['temperature']} • ${_liveWeather!['condition_en']} ${_liveWeather!['emoji']}')
+                              : (isTa
+                                  ? 'இன்று: 29°C • பகுதி மேகமூட்டம் 🌤️'
+                                  : 'Today: 29°C • Partly Cloudy 🌤️'),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF4C6356),
+                          ),
                         ),
                       ),
                     ),
