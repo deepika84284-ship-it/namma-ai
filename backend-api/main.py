@@ -1,4 +1,11 @@
 import os
+import sys
+from pathlib import Path
+
+_BACKEND_DIR = str(Path(__file__).resolve().parent)
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,7 +31,7 @@ from routers import (
     voice,
     weather,
 )
-from services.ai_service import is_ai_configured
+from services.ai_service import is_ai_configured, is_groq_configured
 from services.weather_service import get_live_weather
 from utils.security import is_firebase_configured
 
@@ -82,6 +89,7 @@ def server_health():
         "status": "ok",
         "service": "namma-ai-backend",
         "ai_configured": is_ai_configured(),
+        "groq_configured": is_groq_configured(),
         "firebase_configured": is_firebase_configured(),
     }
 
