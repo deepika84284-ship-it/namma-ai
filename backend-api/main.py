@@ -31,7 +31,7 @@ from routers import (
     voice,
     weather,
 )
-from services.ai_service import is_ai_configured, is_groq_configured
+from services.ai_service import is_ai_configured
 from services.weather_service import get_live_weather
 from utils.security import is_firebase_configured
 
@@ -89,7 +89,6 @@ def server_health():
         "status": "ok",
         "service": "namma-ai-backend",
         "ai_configured": is_ai_configured(),
-        "groq_configured": is_groq_configured(),
         "firebase_configured": is_firebase_configured(),
     }
 
