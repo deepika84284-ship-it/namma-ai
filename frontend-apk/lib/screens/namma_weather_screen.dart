@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../theme/namma_theme.dart';
+import '../widgets/clay_widgets.dart';
 
 class NammaWeatherScreen extends StatefulWidget {
   const NammaWeatherScreen({
@@ -113,7 +114,9 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: ClayAgriBackdrop(
+        imageOpacity: 0.50,
+        child: RefreshIndicator(
         color: NammaColors.primaryGreen,
         onRefresh: () => _loadWeather(_activeCity),
         child: ListView(
@@ -278,20 +281,18 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
               )
             else if (w != null) ...[
               // Hero weather card
-              Container(
+              ClayCard(
+                borderRadius: 26,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0EA5E9),
-                      Color(0xFF16A34A),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: NammaShadows.floating,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0EA5E9),
+                    Color(0xFF16A34A),
+                  ],
                 ),
+                shadowColor: const Color(0xFF0F5132),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -555,6 +556,7 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

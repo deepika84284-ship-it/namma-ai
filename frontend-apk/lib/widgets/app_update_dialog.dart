@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../theme/namma_theme.dart';
+import 'clay_widgets.dart';
 
 class NammaUpdateDialog extends StatefulWidget {
   const NammaUpdateDialog({
@@ -98,31 +100,29 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
     return PopScope(
       canPop: !_forceUpdate,
       child: Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
-        child: Padding(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: ClayCard(
+          borderRadius: 28,
           padding: const EdgeInsets.all(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFFFFF), Color(0xFFF3FBF6)],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDCFCE7),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.system_update_rounded,
-                      color: Color(0xFF15803D),
-                      size: 28,
-                    ),
+                  const ClayIconBadge(
+                    icon: Icons.system_update_rounded,
+                    size: 52,
+                    iconSize: 28,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,8 +131,8 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 4),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
+                              horizontal: 9,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFEE2E2),
@@ -142,7 +142,7 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                               _isTa ? 'கட்டாய புதுப்பிப்பு' : 'Required Update',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 color: const Color(0xFFB91C1C),
                               ),
                             ),
@@ -152,9 +152,9 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                               ? 'புதிய பதிப்பு கிடைக்கிறது!'
                               : 'New Update Available!',
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 18,
+                            fontSize: 18.5,
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFF052E16),
+                            color: NammaColors.textDark,
                           ),
                         ),
                       ],
@@ -162,32 +162,28 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
+              const SizedBox(height: 16),
+              ClayCard(
+                borderRadius: 18,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFBBF7D0)),
-                ),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                color: const Color(0xFFE7F5E9),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       'v$_currentVersion  →  v$_latestVersion',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF15803D),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: NammaColors.deepEmerald,
                       ),
                     ),
                     if (_fileSize.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -197,8 +193,8 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                           '$_fileSize MB',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF166534),
+                            fontWeight: FontWeight.w800,
+                            color: NammaColors.primaryGreen,
                           ),
                         ),
                       ),
@@ -210,8 +206,8 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                 _isTa ? 'புதிய மாற்றங்கள்:' : "What's New:",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E293B),
+                  fontWeight: FontWeight.w800,
+                  color: NammaColors.textDark,
                 ),
               ),
               const SizedBox(height: 6),
@@ -223,7 +219,7 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13.5,
                       height: 1.45,
-                      color: const Color(0xFF475569),
+                      color: NammaColors.textMuted,
                     ),
                   ),
                 ),
@@ -232,18 +228,18 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
                     color: _hasError
                         ? const Color(0xFFFEF2F2)
                         : const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     _statusMessage!,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: _hasError
                           ? const Color(0xFFB91C1C)
                           : const Color(0xFF1D4ED8),
@@ -256,34 +252,35 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                 children: [
                   if (!_forceUpdate) ...[
                     Expanded(
-                      child: OutlinedButton(
+                      child: ClayButton(
                         onPressed: _launching
                             ? null
                             : () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                        color: const Color(0xFFF1F5F9),
+                        lipColor: const Color(0xFFCBD5E1),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
                         child: Text(
                           _isTa ? 'பின்னர்' : 'Later',
                           style: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF475569),
+                            fontWeight: FontWeight.w800,
+                            color: NammaColors.textDark,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                   ],
                   Expanded(
                     flex: 2,
-                    child: ElevatedButton.icon(
+                    child: ClayButton(
                       onPressed: _launching ? null : _startUpdate,
-                      icon: _launching
-                          ? const SizedBox(
+                      disabled: _launching,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_launching)
+                            const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(
@@ -291,21 +288,21 @@ class _NammaUpdateDialogState extends State<NammaUpdateDialog> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Icon(Icons.download_rounded, size: 19),
-                      label: Text(
-                        _isTa ? 'இப்போது புதுப்பி' : 'Update Now',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF16A34A),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                          else
+                            const Icon(
+                              Icons.download_rounded,
+                              size: 19,
+                              color: Colors.white,
+                            ),
+                          const SizedBox(width: 8),
+                          Text(
+                            _isTa ? 'இப்போது புதுப்பி' : 'Update Now',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import '../widgets/clay_widgets.dart';
 import 'namma_weather_screen.dart';
 
 class NammaDailyServicesScreen extends StatefulWidget {
@@ -108,23 +109,9 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
           ),
         ),
       ),
-      body: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(30)),
-              child: Image.asset(
-                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
-                height: 170,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          SafeArea(
+      body: ClayAgriBackdrop(
+        imageOpacity: 0.52,
+        child: SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -236,7 +223,6 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
               ),
             ),
           ),
-        ],
       ),
     );
   }
@@ -247,42 +233,30 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
     required Color bgColor,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFE7F2EB)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F4623).withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    return ClayCard(
+      onTap: onTap,
+      borderRadius: 24,
+      padding: const EdgeInsets.all(14),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Colors.white, bgColor],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: 36)),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF13221A),
+            ),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 34)),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF13221A),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

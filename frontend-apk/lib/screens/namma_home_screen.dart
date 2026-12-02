@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/clay_widgets.dart';
 
 class NammaHomeScreen extends StatefulWidget {
   const NammaHomeScreen({
@@ -171,14 +172,8 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
           }).toList();
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFF0F9FF), Color(0xFFF9FFFB), Color(0xFFFFFFFF)],
-          ),
-        ),
+      body: ClayAgriBackdrop(
+        imageOpacity: 0.52,
         child: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -474,49 +469,24 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
 
                 const SizedBox(height: 14),
 
-                // 3. Featured Hero Banner Card with Robot Mascot & "Ask AI Now ->"
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFBAE6FD), Color(0xFFDCFCE7)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF16A34A).withValues(alpha: 0.12),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
+                // 3. Featured Hero Banner Card (Overlay over 9:16 background, no rectangular image box)
+                ClayCard(
+                  borderRadius: 24,
+                  padding: const EdgeInsets.all(16),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFFD8F3FF).withValues(alpha: 0.90),
+                      const Color(0xFFDCFCE7).withValues(alpha: 0.92),
                     ],
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF15803D)
-                                  .withValues(alpha: 0.10),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            'assets/images/robot-mascot.png',
-                            height: 76,
-                            width: 76,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                      const ClayIconBadge(
+                        icon: Icons.auto_awesome_rounded,
+                        size: 56,
+                        iconSize: 28,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -541,26 +511,24 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11.5,
                                 color: const Color(0xFF0B5328),
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 10),
-                            GestureDetector(
-                              onTap: widget.onOpenChat,
-                              child: Container(
+                            SizedBox(
+                              width: 162,
+                              child: ClayButton(
+                                onPressed: widget.onOpenChat,
+                                borderRadius: 99,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF15803D),
-                                  borderRadius: BorderRadius.circular(99),
+                                  vertical: 8,
                                 ),
                                 child: Text(
                                   isTa ? 'இப்போதே கேளுங்கள் →' : 'Ask AI Now →',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                     color: Colors.white,
                                   ),
                                 ),
@@ -704,53 +672,34 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
     required String title,
     required VoidCallback? onTap,
   }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE4F1E9)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF16A34A).withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    return ClayCard(
+      onTap: onTap,
+      borderRadius: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ClayIconBadge(
+            icon: icon,
+            size: 46,
+            iconSize: 23,
+            bgColor: iconBg,
+            iconColor: iconColor,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: iconColor, size: 23),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F2419),
-                  height: 1.2,
-                ),
-              ),
-            ],
+          const SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F2419),
+              height: 1.2,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -763,70 +712,51 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
     required String subtitle,
     required VoidCallback? onTap,
   }) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE4F1E9)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF16A34A).withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    return ClayCard(
+      onTap: onTap,
+      borderRadius: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Row(
+        children: [
+          ClayIconBadge(
+            icon: icon,
+            size: 44,
+            iconSize: 22,
+            bgColor: iconBg,
+            iconColor: iconColor,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(13),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF0F2419),
+                  ),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F2419),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: const Color(0xFF557061),
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: const Color(0xFF557061),
+                    height: 1.3,
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF15803D),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: Color(0xFF15803D),
+          ),
+        ],
       ),
     );
   }

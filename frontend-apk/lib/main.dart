@@ -58,8 +58,8 @@ class _NammaAiAppState extends State<NammaAiApp> {
       NammaDataService(api: _api, localDb: _localDb);
   final GlobalKey<NammaVoiceScreenState> _voiceKey = GlobalKey();
 
-  static const String _appVersion = '1.0.0';
-  static const int _appVersionCode = 1;
+  static const String _appVersion = '1.1.0';
+  static const int _appVersionCode = 2;
 
   late bool _showSplash;
   bool _languageSelected = false;
