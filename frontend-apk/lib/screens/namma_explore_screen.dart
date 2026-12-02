@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class NammaExploreScreen extends StatefulWidget {
@@ -237,7 +238,10 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
           ),
         ),
       ),
-      body: Row(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/14_explore.png',
+        useSafeArea: false,
+        child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Meesho-Style Left Vertical Rail (width: 100)
@@ -434,6 +438,7 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

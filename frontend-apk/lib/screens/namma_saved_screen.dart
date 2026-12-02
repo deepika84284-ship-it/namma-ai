@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../services/local_db_service.dart';
@@ -141,7 +142,10 @@ class _NammaSavedScreenState extends State<NammaSavedScreen> {
           ),
         ),
       ),
-      body: Stack(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/23_offline_saved.png',
+        useSafeArea: false,
+        child: Stack(
         children: [
           // Bottom rural landscape
           Positioned(
@@ -278,6 +282,7 @@ class _NammaSavedScreenState extends State<NammaSavedScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

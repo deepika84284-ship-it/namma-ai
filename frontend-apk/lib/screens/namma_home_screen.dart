@@ -4,8 +4,9 @@ import '../theme/namma_theme.dart';
 import '../widgets/namma_components.dart';
 
 /// Home Screen (/home) per README Section 4:
-/// Greeting, official logo, prominent mic, text question field,
-/// four category cards, and recent answers — no sidebar or menu clutter.
+/// Greeting, official transparent logo, Tamil/English quick toggle,
+/// prominent mic, text question field, 4 colorful gradient category cards,
+/// and recent answers.
 class NammaHomeScreen extends StatefulWidget {
   const NammaHomeScreen({
     super.key,
@@ -102,24 +103,40 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
         icon: Icons.eco_rounded,
         title: isTa ? 'விவசாயம்' : 'Agriculture',
         subtitle: isTa ? 'பயிர் & உர ஆலோசனை' : 'Crop & soil advice',
+        colors: const [Color(0xFFECFDF5), Color(0xFFBBF7D0)],
+        borderColor: const Color(0xFF86EFAC),
+        iconBg: const Color(0xFFFFFFFF),
+        iconColor: const Color(0xFF15803D),
         onTap: widget.onOpenAgri,
       ),
       (
         icon: Icons.account_balance_rounded,
         title: isTa ? 'அரசு திட்டங்கள்' : 'Gov Schemes',
         subtitle: isTa ? 'PM-KISAN & மானியம்' : 'Eligibility & benefits',
+        colors: const [Color(0xFFEEF2FF), Color(0xFFC7D2FE)],
+        borderColor: const Color(0xFFA5B4FC),
+        iconBg: const Color(0xFFFFFFFF),
+        iconColor: const Color(0xFF4338CA),
         onTap: widget.onOpenSchemes,
       ),
       (
         icon: Icons.favorite_rounded,
         title: isTa ? 'சுகாதாரம்' : 'Healthcare',
         subtitle: isTa ? 'முதலுதவி & 108/104' : 'First aid & 108/104',
+        colors: const [Color(0xFFFFF1F2), Color(0xFFFECDD3)],
+        borderColor: const Color(0xFFFDA4AF),
+        iconBg: const Color(0xFFFFFFFF),
+        iconColor: const Color(0xFFBE123C),
         onTap: widget.onOpenHealth,
       ),
       (
         icon: Icons.wb_sunny_rounded,
         title: isTa ? 'கிராம சேவைகள்' : 'Rural Services',
         subtitle: isTa ? 'வானிலை & இ-சேவை' : 'Weather & e-Sevai',
+        colors: const [Color(0xFFE0F2FE), Color(0xFFBAE6FD)],
+        borderColor: const Color(0xFF7DD3FC),
+        iconBg: const Color(0xFFFFFFFF),
+        iconColor: const Color(0xFF0369A1),
         onTap: widget.onOpenDailyServices,
       ),
     ];
@@ -134,7 +151,7 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Greeting + Official Logo + Connection status
+              // Greeting + Official Transparent Logo + Tamil/EN Switch
               SectionCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -142,7 +159,7 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                 ),
                 child: Row(
                   children: [
-                    const BrandLogo(height: 48),
+                    const BrandLogo(height: 50),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -155,7 +172,7 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 19,
+                              fontSize: 18,
                               fontWeight: FontWeight.w800,
                               color: NammaColors.textDark,
                             ),
@@ -163,8 +180,10 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                           const SizedBox(height: 2),
                           Text(
                             '$village • ${widget.isOnline ? (isTa ? 'ஆன்லைன்' : 'Online') : (isTa ? 'ஆஃப்லைன்' : 'Offline')}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: widget.isOnline
                                   ? NammaColors.primaryGreen
@@ -174,12 +193,28 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: isTa ? 'அறிவிப்புகள்' : 'Notifications',
-                      onPressed: widget.onOpenNotifications,
-                      icon: const Icon(
-                        Icons.notifications_none_rounded,
-                        color: NammaColors.textDark,
+                    // Quick Tamil / EN Switcher
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: NammaColors.canvas,
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: NammaColors.hairline),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _LangChip(
+                            label: 'தமிழ்',
+                            selected: isTa,
+                            onTap: () => widget.onLanguageChanged('ta'),
+                          ),
+                          _LangChip(
+                            label: 'EN',
+                            selected: !isTa,
+                            onTap: () => widget.onLanguageChanged('en'),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -269,7 +304,7 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
 
               const SizedBox(height: 14),
 
-              // Four Category Cards
+              // Four Colorful Gradient Category Cards
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -278,51 +313,68 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.42,
+                  childAspectRatio: 1.38,
                 ),
                 itemBuilder: (_, idx) {
                   final cat = categories[idx];
-                  return SectionCard(
-                    onTap: cat.onTap,
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: NammaColors.lightGreen,
-                            borderRadius: BorderRadius.circular(10),
+                  return Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      onTap: cat.onTap,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: cat.colors,
                           ),
-                          child: Icon(
-                            cat.icon,
-                            color: NammaColors.primaryGreen,
-                            size: 20,
-                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: cat.borderColor, width: 1.2),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          cat.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: NammaColors.textDark,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: cat.iconBg,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                cat.icon,
+                                color: cat.iconColor,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              cat.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                color: NammaColors.textDark,
+                              ),
+                            ),
+                            Text(
+                              cat.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: NammaColors.textMuted,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          cat.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: NammaColors.textMuted,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   );
                 },
@@ -421,6 +473,41 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LangChip extends StatelessWidget {
+  const _LangChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? NammaColors.primaryGreen : Colors.transparent,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: selected ? Colors.white : NammaColors.textMuted,
           ),
         ),
       ),

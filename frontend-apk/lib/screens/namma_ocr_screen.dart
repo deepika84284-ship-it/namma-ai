@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../services/local_db_service.dart';
@@ -109,7 +110,10 @@ class _NammaOcrScreenState extends State<NammaOcrScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/19_document_ocr.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Column(
@@ -275,6 +279,7 @@ class _NammaOcrScreenState extends State<NammaOcrScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

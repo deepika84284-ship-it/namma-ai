@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/namma_components.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
@@ -155,15 +156,9 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF98D8FF), Color(0xFFE1F4FF), Color(0xFFF8FFF9)],
-            stops: [0.0, 0.48, 1.0],
-          ),
-        ),
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/03_onboarding.png',
+        useSafeArea: false,
         child: SafeArea(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 280),

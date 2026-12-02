@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import 'namma_daily_services_screen.dart';
@@ -175,10 +176,14 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/08_agriculture.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: _segment == 0 ? _buildAgricultureScreen(isTa) : _buildGovernmentSchemesScreen(isTa),
+      ),
       ),
     );
   }

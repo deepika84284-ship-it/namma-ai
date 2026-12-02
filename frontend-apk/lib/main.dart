@@ -623,6 +623,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
                                 child: NammaFloatingBottomNav(
                                   currentIndex: _tabIndex,
                                   language: _language,
+                                  onCenterTap: () => _openRouteByKey('voice'),
                                   onTap: (i) {
                                     HapticFeedback.selectionClick();
                                     setState(() => _tabIndex = i);

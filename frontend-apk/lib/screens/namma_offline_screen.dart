@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../services/local_db_service.dart';
@@ -99,7 +100,10 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/23_offline_saved.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
@@ -229,6 +233,7 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

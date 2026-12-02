@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../services/local_db_service.dart';
@@ -108,7 +109,10 @@ class _NammaNotificationsScreenState extends State<NammaNotificationsScreen> {
           ),
         ),
       ),
-      body: Stack(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/24_notifications.png',
+        useSafeArea: false,
+        child: Stack(
         children: [
           Positioned(
             left: 0,
@@ -252,6 +256,7 @@ class _NammaNotificationsScreenState extends State<NammaNotificationsScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

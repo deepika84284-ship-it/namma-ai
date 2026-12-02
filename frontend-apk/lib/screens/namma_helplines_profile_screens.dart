@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,7 +24,10 @@ class NammaHelplinesScreen extends StatelessWidget {
           style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: const Color(0xFF172B20)),
         ),
       ),
-      body: ListView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/07_profile.png',
+        useSafeArea: false,
+        child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           _buildCard('108', isTa ? 'அவசர ஆம்புலன்ஸ் உதவி' : 'Emergency Ambulance', Icons.medical_services_rounded, Colors.red),
@@ -34,6 +38,7 @@ class NammaHelplinesScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _buildCard('104', isTa ? '24x7 மருத்துவ ஆலோசனை' : 'Medical Advice Helpline', Icons.health_and_safety_rounded, Colors.blue),
         ],
+      ),
       ),
     );
   }
@@ -143,7 +148,10 @@ class NammaProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/07_profile.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Column(
@@ -315,6 +323,7 @@ class NammaProfileScreen extends StatelessWidget {
             const SizedBox(height: 84),
           ],
         ),
+      ),
       ),
     );
   }
