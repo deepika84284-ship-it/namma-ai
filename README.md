@@ -1,194 +1,117 @@
-# Namma AI – Rural Accessible Multimodal AI Assistant
+# Namma AI — Flutter Application Redesign & Implementation Guide
 
-> A voice-enabled, Tamil-first multimodal AI assistant designed for rural communities to bridge the digital divide, providing seamless access to agricultural advisory, government welfare schemes, health & daily services, and offline support.
+## 1. Objective
+Rebuild the existing Namma AI Android application as a production-oriented, Tamil-first rural AI assistant. Preserve working backend contracts and authentication. Replace the old UI, particularly after onboarding. This README is an implementation specification for Antigravity, not a claim that the application is already implemented.
 
----
+## 2. Mandatory branding and asset rules
+- The supplied `generated-image.png` is the official **in-app logo**, not the Android launcher icon. Copy it without altering its artwork to `assets/branding/in_app_logo.png`. Preserve aspect ratio with BoxFit.contain. Use it on splash, onboarding, login, About and appropriate branded headers. Do not redraw, recolor or crop it.
+- The separately supplied white-background PNG is the **launcher icon only**. Map it to `assets/branding/app_icon.png` and configure Android launcher resources. Never substitute it for the in-app logo.
+- The separately supplied transparent farmer–robot handshake GIF is the **shared loading animation**. Map it to `assets/branding/loading_handshake.gif`. Use it for startup and meaningful AI/API processing, with a compact inline version where appropriate. Do not use it as a launcher icon. Avoid artificial delays; stop the animation when the operation finishes or fails. Provide accessible loading text and a static fallback for reduced motion.
+- Inventory existing asset files before coding. The names above are target aliases, not assertions about existing filenames. Locate each original asset and map it; report missing files instead of silently substituting generated art. The logo is the only asset available for verification while preparing this README.
+- Background images are individual 9:16 decorative assets. Map existing filenames to screen IDs; do not stretch or bake text/buttons into images. Use BoxFit.cover with suitable alignment, and a solid cream fallback. Keep main content legible; use plain surfaces over busy imagery. Never use a collage as a full screen.
 
-## 1. Project Overview & Objective
+## 3. Design system
+Primary #16834A; dark emerald #0F5132; canvas #F7FAF5; mint #E7F5E9; text #122318; muted #53695A; accent #F5C542 (sparingly, with dark text). White cards, 1px subtle borders, 16–24dp radii, 16–24dp horizontal spacing. Use Noto Sans Tamil and a compatible Latin font such as Plus Jakarta Sans, with licensed bundled fonts or system fallbacks. Body 16sp, labels 14sp, headings 24–28sp. Support system font scaling. No glow, neon, glassmorphism, excessive gradients, heavy shadows or decorative animation. Use restrained 180–260ms transitions. Minimum 48dp touch targets; check contrast and screen-reader labels.
 
-### Overview
-Rural communities frequently face barriers when trying to access critical, time-sensitive information—complex digital portals, literacy constraints, regional language nuances, and unstable internet connectivity.
+Build reusable AppScaffold, BrandLogo, ScreenBackground, PrimaryButton, SecondaryButton, AppTextField, SectionCard, EmptyState, ErrorState, LoadingState and VoiceControl. Use SafeArea, LayoutBuilder, scrolling forms, keyboard-aware padding and responsive constraints. Backgrounds sit behind widgets in a Stack; content remains real Flutter widgets. Never use absolute pixel positioning from a mockup. Keep bottom navigation above Android gesture insets.
 
-**Namma AI** is built as a voice-first multimodal assistant with a **FastAPI backend (`backend-api/`)** and a **Flutter Android mobile app (`frontend-apk/`)**. By prioritizing Tamil speech recognition and synthesis, AI-powered guidance, and local SQLite offline caching, Namma AI makes essential information accessible in both online and low-connectivity environments.
+## 4. Screen-by-screen implementation
+Each row specifies the route, foreground widgets to overlay, and functional behavior. Use localized labels and actual data, never fake production results.
 
-### Core Objectives
-- **Break Language & Literacy Barriers**: Provide a conversational Tamil voice interface (Speech-to-Text and Text-to-Speech) alongside text and visual inputs.
-- **Democratize Agricultural Knowledge**: Deliver actionable guidance on crop management, disease/pest inspection, weather, and daily rural services.
-- **Simplify Citizen Entitlements**: Help citizens discover and check eligibility for state and central government welfare schemes.
-- **Ensure Resilience with Offline Support**: Cache essential guides, helplines, and scheme data locally in SQLite for offline access.
-- **Multimodal Accessibility**: Support voice queries, text chat, and OCR/document scanning.
+| Screen / route | Foreground widgets | Logic and navigation |
+|---|---|---|
+| 01 Splash `/` | Official logo centered, app title, compact handshake GIF | Initialize preferences, session and cache; route to language, onboarding, login or home; handle startup failure with retry. |
+| 02 Update `/update` | Version notice, Update, optional Later | Use verified version policy; block only mandatory updates; open configured store URL. |
+| 03 Language `/language` | Tamil / English selection, Continue | Persist locale; Tamil default; rebuild localized UI. |
+| 04 Welcome `/welcome` | Logo, short value proposition, Continue | Mark onboarding complete; route to login. |
+| 05 Google login `/login` | Logo, Google sign-in, privacy link, guest option if supported | Use existing auth flow; prevent duplicate submissions; handle cancel/error. No phone/password inputs unless explicitly approved. |
+| 06 Village setup `/setup` | District, village, optional location permission, Save/Skip | Validate selections; persist preferences; manual entry if location denied. |
+| 07 Home `/home` | Greeting, logo, prominent mic, text question field, four category cards, recent answers | Submit question, open voice flow or module; fetch recent data with offline fallback. |
+| 08 Explore `/explore` | Search, category cards, filters | Filter available modules; open selected route; clear search. |
+| 09 Voice `/voice` | Mic, waveform, Tamil transcript, Stop, Edit, Submit | Request mic permission on use; idle/listening/review/submitting states; cancel safely. |
+| 10 AI chat `/chat` | Message list, text composer, mic, Send, Stop | Validate nonempty input; send to AI service; show loading, retry, and cancel; retain conversation ID. |
+| 11 AI result `/answer/:id` | Answer, source links, speak/stop, save, share, follow-up | Render sanitized content; use TTS; persist bookmark; share via native sheet. |
+| 12 Agriculture `/agriculture` | Crop, growth stage, issue/question, Ask | Validate crop and input; send contextual query; provide advisory with uncertainty. |
+| 13 Crop scan `/crop-scan` | Camera/gallery, preview, Retake, Analyze | Request permission only when needed; validate image size/type; upload with consent. |
+| 14 Crop diagnosis `/crop-result/:id` | Findings, confidence if returned, next actions | Render actual model response; indicate uncertainty; advise agricultural expert verification. |
+| 15 Schemes `/schemes` | Search, category filters, scheme cards | Load official/verified catalogue; cache dated results; navigate to details. |
+| 16 Scheme details `/scheme/:id` | Eligibility, benefits, documents, official link | Display source and last-updated date; launch official URL; no invented benefits. |
+| 17 Eligibility `/eligibility/:id` | Only required eligibility fields, Check | Validate, minimize personal data; return indicative eligibility, not approval. |
+| 18 Document scan `/document-scan` | Camera/gallery, preview, Scan | Consent before upload; OCR service or supported local OCR; handle unreadable images. |
+| 19 OCR result `/ocr-result/:id` | Editable extracted text, Copy, Explain | Preserve original text; allow corrections; submit selected text for explanation. |
+| 20 Document explanation `/document-help/:id` | Plain-language explanation, Speak, Save | Distinguish extracted facts from AI interpretation; no fabricated official instructions. |
+| 21 Healthcare `/health` | Health topics, symptom question, emergency shortcut | General information only; show urgent-care guidance for red flags; never diagnose. |
+| 22 First aid `/first-aid` | Searchable verified guidance, emergency button | Use reviewed content; clearly distinguish emergency actions from AI advice. |
+| 23 Emergency `/emergency` | Verified helpline cards, Call confirmation | Open native dialer after user action; verify configured numbers before release. |
+| 24 Rural services `/services` | Weather, transport, electricity, service-centre cards | Route to available integrations; clearly label unavailable services. |
+| 25 Service details `/service/:type` | Location/date filters, refresh, source, results | Fetch supported data; show timestamps, errors and stale cache; never fabricate live data. |
+| 26 History `/history` | Search, date filter, conversation cards, delete | Paginate local/server history; confirm deletion; reopen conversation. |
+| 27 Saved `/saved` | Bookmark cards, search, remove | Read local bookmarks; sync where authorized; support offline reading. |
+| 28 Offline `/offline` | Download packs, size, progress, remove | Check network/storage; verify downloads; distinguish cached answers from live AI. |
+| 29 Notifications `/notifications` | Notification list, read state | Request push permission contextually; open valid routes; mark read. |
+| 30 Profile `/profile` | Account, language, village, Settings, Sign out | Edit allowed fields; guest upgrade if supported; confirm sign-out; isolate user data. |
+| 31 Settings `/settings` | Language, voice speed, offline preferences, privacy, About | Persist changes; expose accessibility and cache controls; clear data only after confirmation. |
+| 32 About `/about` | Official in-app logo, version, support/privacy links | Read actual package version and configured support links. |
 
----
+## 5. Animated floating bottom navigation
+Four destinations: Home, Explore, History, Profile. Use Material icons (home, explore, history, person). Create a rounded white floating bar with a thin border, no glow. Selected icon sits inside a 48dp circular mint fill with a 2dp emerald ring. Move the ring horizontally to the selected destination with AnimatedAlign or AnimatedPositioned, 260ms easeInOutCubic. Fade/scale selected icon subtly (1.0 to 1.06). Keep labels visible and stable; use selected semantics. Use equal-width Expanded destinations and derive the ring center from actual layout width. Keep page state with IndexedStack or existing stateful nested routing. Preserve tab scroll state. Hide navigation on splash, login, camera and immersive voice screens; restore it on return. Back navigation must respect each tab stack. Disable motion for reduced-motion preference. Avoid adding a second navigation system if one already exists.
 
-## 2. Mobile App UI, Color Theme & Screen Flow (`frontend-apk/`)
+## 6. Application architecture and logic
+Prefer existing project conventions; otherwise separate presentation, application/state, domain and data layers. Suggested feature folders: auth, home, assistant, agriculture, schemes, documents, healthcare, services, history, offline, profile. Use one consistent state-management approach (existing solution, or Riverpod if none). Use existing router or go_router. Repository interfaces isolate network and local storage. Inject dependencies to support tests.
 
-*(This section documents the exact design system, color palette, screens, and app logic used in `frontend-apk/` for generating UI mockups, screen illustrations, and redesign concepts.)*
+Startup: load locale and onboarding preferences; initialize existing authentication; restore valid session; open cache; determine destination. Do not force sign-in for supported guest browsing. Protect authenticated routes. On logout cancel requests, revoke/clear session as appropriate and clear private caches. Never log tokens or sensitive queries.
 
-### A. Brand & Color Palette (`lib/theme/namma_theme.dart` & `lib/main.dart`)
-- **Theme Style**: Warm, nature-inspired **Rural Emerald & Harvest Gold** Material 3 light theme (`useMaterial3: true`), designed for high outdoor readability and friendly accessibility for Tamil/rural users.
-- **Typography**: `Plus Jakarta Sans` (`google_fonts`), paired with clear Tamil (`தமிழ்`) and English bilingual labels.
-- **Core Colors**:
+AI request: idle -> validating -> submitting -> response/error/cancelled. Trim input, attach locale and conversation ID, use existing backend endpoint; avoid duplicate requests and stale responses. Implement bounded timeout and retry for safe transient failures. Use request IDs/idempotency where supported. Display the actual response, not mock output. Preserve user draft on failure. Show loading GIF only while work is active.
 
-| Token | Hex | Usage |
-| :--- | :--- | :--- |
-| **Deep Emerald** | `#0F5132` | Deep brand accents, shadow tint, headers |
-| **Primary Green** | `#16834A` / `#16A34A` | Primary buttons, active bottom-nav tab, Material 3 seed |
-| **Leaf Green** | `#198754` | Secondary green accents, status badges |
-| **Dark Green** | `#075B36` | High-contrast dark green text/icons |
-| **Light Green** | `#E7F5E9` / `#DCFCE7` | Active pill backgrounds, icon containers, soft mint highlights |
-| **Scaffold / Mint Bg** | `#F7FAF5` / `#F4F8F5` | App background canvas (soft off-white mint) |
-| **Pure White** | `#FFFFFF` | Floating cards, bottom nav bar, dialogs |
-| **Hairline Border** | `#E2EAE4` | Subtle card & nav borders |
-| **Accent Yellow / Harvest Gold** | `#F5C542` / `#F59E0B` | Highlights, weather/alert badges, gold accents |
-| **Splash Sky Blue** | `#7DD3FC` | Top gradient on splash screen (`#7DD3FC` → `#DCFCE7` → `#16A34A`) |
-| **Text Dark** | `#122318` | Primary readable headings & body text |
-| **Text Muted** | `#53695A` | Subtitles, secondary labels, timestamps |
+Voice: use the existing speech stack or compatible Flutter STT/TTS packages. Prefer ta-IN and en-IN where available. Check availability rather than assuming Tamil offline recognition. Show editable transcript. Stop listening before TTS, release resources on screen disposal, and stop speech when user requests. Provide keyboard alternative and clear permission-denied state.
 
-- **Shapes & Elevation**:
-  - Cards: `16px–24px` rounded corners with subtle emerald-tinted shadows (`NammaShadows.card`).
-  - Floating 4-tab Bottom Navigation Bar: `28px` pill container with `#E2EAE4` border and `#E8F5E9` active tab highlight.
-  - Dialogs (e.g., App Update Dialog): `24px` rounded white modal with `#DCFCE7` header icon badge and full-width emerald CTA.
+## 7. Backend integration
+Inspect current FastAPI routes, OpenAPI schema if available, auth configuration, request/response models, and existing Flutter services before editing. Preserve real endpoints, auth headers and response contracts. Do not invent endpoint URLs. If Gemini/Groq and Firebase are already configured, preserve them; otherwise treat integration as a separate task requiring configuration. Keep LLM secrets server-side; never embed them in Flutter or README. Fallback between model providers only on supported server-side transient failures, with bounded attempts. Do not send private documents to an alternative provider without appropriate consent and policy.
 
-### B. Existing Visual Assets (`frontend-apk/assets/`)
-- `assets/images/namma_ai_logo.png` — App logo
-- `assets/ui_pack/robot_mascot.gif` — Animated Namma AI mascot
-- `assets/ui_pack/farmer_illustration.png` — Farmer onboarding/login illustration
-- `assets/ui_pack/Airy Paddy Fields with Countryside Hut.png` — Rural paddy field banner
-- `assets/ui_pack/Misty Pastoral Rice Fields and Hut.png` — Pastoral rice fields banner
-- `assets/ui_pack/Serene Green Voice Assistant Landscape.png` — Voice assistant hero illustration
-- `assets/ui_pack/Eco-Farming Technology Landscape.png` — Eco-farming tech illustration
+Define typed DTOs from actual contracts. Centralize base URL via environment/build configuration, HTTPS in production, token attachment and refresh, error mapping, timeout/cancellation. Handle 401, 403, 429, 5xx and offline separately. Redact sensitive logging. Where backend support is missing, report the dependency and disable the feature gracefully instead of simulating successful data.
 
-### C. App Startup, Navigation Flow & Screen Logic
-1. **App Launch (`NammaSplashScreen`) & Auto-Update Check**:
-   - Gradient sky-to-emerald splash (`#7DD3FC` → `#DCFCE7` → `#16A34A`) with floating logo and *"Ask • Learn • Grow"*.
-   - Immediately calls `GET /api/app/update` on open; if a newer APK version exists, displays **`NammaUpdateDialog`** (`lib/widgets/app_update_dialog.dart`) with version diff (`v1.0.0 → v1.x.x`), Tamil/English release notes, optional **Required Update** lock, and one-tap APK download.
-2. **Language Selection (`NammaLanguageScreen`)**:
-   - First-launch bilingual selector: **தமிழ் (Tamil)** or **English**.
-3. **Onboarding & Auth (`NammaOnboardingScreen`)**:
-   - Farmer illustration hero, Google / Firebase Sign-In or Guest mode, village & profile setup.
-4. **Main Shell — 4-Tab Floating Bottom Navigation**:
-   - **Home (`NammaHomeScreen`)**: Personalized Tamil/English greeting, local weather & village card, quick voice/chat prompt chips, daily rural services shortcut, recent queries, offline cache counter.
-   - **Explore (`NammaExploreScreen`)**: Grid of all rural AI tools and services.
-   - **History (`NammaHistoryScreen`)**: Past voice & text Q&A history (synced online + cached locally in SQLite).
-   - **Profile (`namma_helplines_profile_screens.dart`)**: User village/language settings, emergency helplines (`108`, `104`, etc.), and sign-out.
-5. **Dedicated Feature Screens (`frontend-apk/lib/screens/`)**:
-   - **Voice Assistant (`NammaVoiceScreen`)**: Large mic pulse UI with Tamil STT (`speech_to_text`) and spoken TTS (`flutter_tts`) responses.
-   - **AI Chat (`NammaChatScreen`)**: Conversational chat bubbles with quick rural prompts and voice playback.
-   - **Agriculture & Welfare Schemes (`NammaAgriSchemesScreen`)**: Crop advisories (Paddy, Banana, etc.) and searchable PM-KISAN / TN welfare scheme eligibility cards.
-   - **Crop Disease Inspector (`NammaDiseaseScreen`)**: Upload/capture leaf/crop photo for AI diagnosis & remedies.
-   - **Document OCR (`NammaOcrScreen`)**: Scan government notices, patta/chitta, or certificates and ask AI questions about them.
-   - **Health Awareness (`NammaHealthScreen`)**: First-aid/ORS guides with mandatory `108` / `104` medical helpline disclaimer.
-   - **Daily Services (`NammaDailyServicesScreen`)**: Weather forecast, power supply status, bus timings, PHC clinic, and e-Sevai info.
-   - **Nearby Centers (`NammaLocationScreen`)**: Nearby PHC, e-Sevai/CSC, and Uzhavar Santhai directory.
-   - **Saved & Offline (`NammaSavedScreen`, `NammaOfflineScreen`)**: Bookmarked answers and offline SQLite (`namma_ai_offline.db`) mode.
-   - **Notifications & Analytics (`NammaNotificationsScreen`, `NammaAnalyticsScreen`)**: Push alerts (FCM) and usage insights.
+## 8. Offline, privacy and reliability
+Use existing persistence or SQLite for conversations/bookmarks and approved offline packs. Store credentials in secure storage, not plain preferences. Cache records with owner ID, timestamps and schema version. Never expose one account's cache to another. Clearly mark offline/stale content; cloud AI is unavailable offline unless a real local model exists. Queue only explicitly supported operations and avoid silently uploading private content on reconnection. Provide delete/export controls where supported. Request camera, mic, location and notifications only in relevant flows. Do not require unnecessary permissions.
 
-### D. Online / Offline & AI Architecture
-- **Live Backend**: `https://namma-ai-xi.vercel.app` (`ZenithApiService` in `lib/services/api_service.dart`).
-- **Offline Storage**: `sqflite` (`LocalDbService` in `lib/services/local_db_service.dart`) caches agriculture guides, schemes, and chat history in `namma_ai_offline.db`.
-- **AI Engine (`backend-api/services/ai_service.py`)**: Google Gemini (`AI_MODEL_API_KEY`) as primary multimodal AI + Groq open-source LLM (`GROQ_API_KEY`, default `openai/gpt-oss-120b`) as automatic fallback.
-
----
-
-## 3. Tech Stack & Prerequisites
-
-| Component | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Mobile Client (`frontend-apk/`)** | Flutter (Dart `^3.14.0`) | Android mobile application & APK builds |
-| **Backend & API (`backend-api/`)** | Python 3.11, FastAPI, Uvicorn | REST API server, AI orchestration, and SQLite persistence |
-| **AI & NLP** | Google Gemini + Groq Fallback | Context-aware Tamil/English Q&A, crop vision, and OCR |
-| **Voice Processing** | `speech_to_text`, `flutter_tts` | On-device Tamil/English voice input and audio output |
-| **Local Storage** | SQLite (`sqflite` / `sqlite3`) | Offline caching on mobile and backend database |
-| **Cloud Services** | Firebase & Supabase | Auth, push notifications (FCM), and cloud data services |
-| **Deployment** | Vercel (`vercel.json`) / Render (`render.yaml`) | Managed backend hosting |
-
----
-
-## 4. Repository Structure
+## 9. Asset integration
+After verifying actual files, organize as:
 
 ```text
-namma-ai/
-├── backend-api/
-│   ├── routers/                # API route modules (auth, chat, agriculture, schemes, health, voice, ocr, offline, app_update, etc.)
-│   ├── services/               # AI service integration (ai_service.py: Gemini + Groq fallback)
-│   ├── utils/                  # Security & Firebase verification utilities
-│   ├── .env.example            # Environment variable template
-│   ├── database.py             # SQLite initialization & seed data
-│   ├── main.py                 # FastAPI application entry point
-│   ├── models.py               # Data models
-│   ├── namma_routes.py         # Additional route definitions
-│   ├── Procfile                # Process startup command
-│   ├── requirements.txt        # Python dependencies
-│   ├── schemas.py              # Pydantic request/response schemas
-│   └── vercel.json             # Vercel serverless config for FastAPI
-│
-├── frontend-apk/
-│   ├── android/                # Android Gradle & manifest configuration
-│   ├── assets/                 # App logo and UI pack illustrations
-│   ├── lib/
-│   │   ├── screens/            # App screens (splash, language, onboarding, home, voice, chat, agri/schemes, disease, health, ocr, offline, etc.)
-│   │   ├── services/           # API, auth, FCM, local SQLite, and Supabase services
-│   │   ├── theme/              # NammaColors, NammaShadows, and Tamil/English strings
-│   │   ├── widgets/            # Reusable widgets (app_update_dialog.dart)
-│   │   └── main.dart           # Flutter entry point & startup update check
-│   ├── supabase/               # Supabase functions and migrations
-│   ├── test/                   # Flutter widget & integration tests
-│   └── pubspec.yaml            # Flutter dependencies & assets
-│
-├── .gitignore
-├── render.yaml                 # Render deployment config for backend-api
-└── README.md
+assets/
+  branding/
+    in_app_logo.png
+    app_icon.png
+    loading_handshake.gif
+  backgrounds/
+    splash.png
+    home.png
+    ... (one verified file per available screen)
 ```
 
----
+Register existing directories in pubspec.yaml:
 
-## 5. Setup & Installation
+```yaml
+flutter:
+  assets:
+    - assets/branding/
+    - assets/backgrounds/
+```
 
-### A. Backend API (`backend-api/`)
+Do not register nonexistent directories. Configure launcher icon tooling using the existing compatible package or native Android resources. Display the GIF via Flutter Image.asset with BoxFit.contain and a static error fallback. Check actual GIF transparency, resolution, loop, file size and frame timing before release. Do not upscale low-resolution art and call it HD. Use device profiling to assess decoding and memory. Native Android launch splash should use a static logo; show GIF only in Flutter after startup.
 
-1. **Create and activate a virtual environment**:
-   ```powershell
-   cd backend-api
-   python -m venv venv
-   .\venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
+## 10. Implementation order and acceptance criteria
+1. Audit existing source, assets, API contracts and dependencies; list missing items and preserve working behavior.
+2. Implement theme, localization, shared components, asset registry and routing.
+3. Rebuild startup/auth screens, then Home/Explore and animated bottom navigation.
+4. Implement assistant, voice, agriculture, schemes, document and health flows with actual services.
+5. Implement history, offline, settings and profile; validate permission and failure states.
+6. Run `flutter pub get`, `dart format .`, `flutter analyze`, `flutter test`, then `flutter build apk --release` with existing signing configuration. Do not expose signing secrets.
+7. Test on actual Android devices: small and large screens, Tamil text scaling, keyboard, back navigation, rotation policy, slow network, offline, permissions, login cancellation, loading GIF alpha and smoothness, ring animation, accessibility and release startup.
 
-2. **Configure environment variables**:
-   Copy `backend-api/.env.example` to `backend-api/.env` and fill in your keys:
-   ```env
-   AI_MODEL_API_KEY=your_gemini_key_here
-   AI_MODEL_NAME=gemini-flash-latest
-   GROQ_API_KEY=your_groq_key_here
-   GROQ_MODEL_NAME=openai/gpt-oss-120b
-   ALLOWED_ORIGINS=*
-   DATABASE_PATH=./namma_ai.db
-   ```
+Acceptance: every visible button works or has an explicit unavailable state; no clipped Tamil labels; no glow; consistent typography; no mock live data; correct logo/icon/GIF distinction; navigation preserves state; no infinite loaders; meaningful errors and retries; APK build succeeds and device tests are documented. Report actual test results separately from pending tests.
 
-3. **Run the FastAPI server**:
-   ```powershell
-   cd backend-api
-   .\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-   - Health check: `http://127.0.0.1:8000/health`
-   - Interactive API docs: `http://127.0.0.1:8000/docs`
-   - App update check: `http://127.0.0.1:8000/api/app/update`
+## 11. Antigravity implementation prompt
+Read this README fully and inspect the existing Namma AI Flutter project before making changes. Implement the entire redesign, especially all screens after onboarding, preserving existing backend and authentication. Use the supplied official in-app logo everywhere branding is needed, the separate white PNG only for launcher resources, and the separate transparent handshake GIF for loading. Map every real asset to its correct screen. Build functional Flutter overlays, not flattened screenshots. Implement the animated circular bottom navigation, localization, real API logic, responsive layout and accessibility. Avoid glow, heavy shadows, fake results and unnecessary UI decoration. Work in incremental changes, run tests and report missing dependencies, modified files and actual build/device-test results. Do not claim successful integration or APK generation without verifying it.
 
----
-
-### B. Mobile App (`frontend-apk/`)
-
-1. **Install Flutter dependencies**:
-   ```bash
-   cd frontend-apk
-   flutter pub get
-   ```
-
-2. **Configure Firebase**:
-   - Place your `google-services.json` file inside `frontend-apk/android/app/`.
-
-3. **Run or Build Release APK**:
-   ```bash
-   flutter run
-   flutter build apk --release
-   ```
-   Output APK: `frontend-apk/build/app/outputs/flutter-apk/app-release.apk`
+## 12. Scope and limitations
+This is a standalone README reconstructed from the conversation requirements. The previous README, original asset ZIP, launcher PNG, GIF, source code and API contracts were not available in the current working directory. Screen IDs, target filenames, animation timing and architecture defaults are proposed implementation decisions. Verify them against the actual project. No Flutter build or device test has been performed in preparing this document.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
-import '../widgets/clay_widgets.dart';
-import '../widgets/namma_background.dart';
+import '../theme/namma_theme.dart';
+import '../widgets/namma_components.dart';
 import 'namma_weather_screen.dart';
 
 class NammaDailyServicesScreen extends StatefulWidget {
@@ -110,9 +110,8 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
           ),
         ),
       ),
-      body: NammaBackground(
+      body: ScreenBackground(
         asset: 'assets/backgrounds/21_daily_services.png',
-        scrimOpacity: 0.0,
         child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -233,19 +232,24 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
     required Color bgColor,
     required VoidCallback onTap,
   }) {
-    return ClayCard(
+    return SectionCard(
       onTap: onTap,
-      borderRadius: 24,
+      borderRadius: 20,
       padding: const EdgeInsets.all(14),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Colors.white, bgColor],
-      ),
+      color: NammaColors.pureWhite,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 36)),
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            alignment: Alignment.center,
+            child: Text(emoji, style: const TextStyle(fontSize: 30)),
+          ),
           const SizedBox(height: 10),
           Text(
             title,
@@ -253,7 +257,7 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF13221A),
+              color: NammaColors.textDark,
             ),
           ),
         ],

@@ -73,9 +73,6 @@ flutter:
     - assets/backgrounds/
     - assets/branding/
     - assets/animations/
-    - assets/ui_pack/robot_mascot.gif
-    - assets/ui_pack/farmer_illustration.png
-    - assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
