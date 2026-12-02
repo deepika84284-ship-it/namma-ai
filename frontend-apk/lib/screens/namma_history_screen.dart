@@ -146,6 +146,7 @@ class _NammaHistoryScreenState extends State<NammaHistoryScreen> {
       body: ScreenBackground(
         asset: 'assets/backgrounds/17_history.png',
         useSafeArea: false,
+        scrimOpacity: 0.48,
         child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 90),
         child: Column(

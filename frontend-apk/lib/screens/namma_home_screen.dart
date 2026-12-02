@@ -151,11 +151,20 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Greeting + Official Transparent Logo + Tamil/EN Switch
-              SectionCard(
+              // Greeting + Official Transparent Logo + Tamil/EN Switch (Gradient Card)
+              Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFECFDF5), Color(0xFFE0F2FE)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFBAE6FD)),
                 ),
                 child: Row(
                   children: [
@@ -223,9 +232,18 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
 
               const SizedBox(height: 14),
 
-              // Prominent Mic + Text Question Card
-              SectionCard(
+              // Prominent Mic + Text Question Card (Soft Emerald Gradient)
+              Container(
                 padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF0FDF4), Color(0xFFDCFCE7)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -382,9 +400,18 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
 
               const SizedBox(height: 16),
 
-              // Recent Answers
-              SectionCard(
+              // Recent Answers (Soft Warm Cream-to-Mint Gradient)
+              Container(
                 padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFEFCE8), Color(0xFFECFDF5)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: NammaColors.hairline),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

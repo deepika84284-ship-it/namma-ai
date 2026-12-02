@@ -147,15 +147,6 @@ class _NammaAiAppState extends State<NammaAiApp> {
         },
       };
     }
-    if (_showSplash) {
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (mounted) {
-          setState(() => _showSplash = false);
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _maybeShowUpdateDialog());
-        }
-      });
-    }
     _checkForAppUpdate();
     _refreshAll();
   }
@@ -517,7 +508,13 @@ class _NammaAiAppState extends State<NammaAiApp> {
       debugShowCheckedModeBanner: false,
       theme: NammaTheme.light(),
       home: _showSplash
-          ? const NammaSplashScreen()
+          ? NammaSplashScreen(
+              onContinue: () {
+                setState(() => _showSplash = false);
+                WidgetsBinding.instance
+                    .addPostFrameCallback((_) => _maybeShowUpdateDialog());
+              },
+            )
           : !_languageSelected
               ? NammaLanguageScreen(
                   currentLanguage: _language,

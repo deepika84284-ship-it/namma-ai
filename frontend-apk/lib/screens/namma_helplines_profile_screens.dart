@@ -131,8 +131,14 @@ class NammaProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAF5),
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFDCFCE7), Color(0xFFE0F2FE)],
+            ),
+          ),
+        ),
         leading: Navigator.canPop(context)
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF172B20)),

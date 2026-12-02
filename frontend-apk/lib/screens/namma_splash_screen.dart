@@ -4,7 +4,12 @@ import '../theme/namma_theme.dart';
 import '../widgets/namma_components.dart';
 
 class NammaSplashScreen extends StatelessWidget {
-  const NammaSplashScreen({super.key});
+  const NammaSplashScreen({
+    super.key,
+    this.onContinue,
+  });
+
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -15,20 +20,57 @@ class NammaSplashScreen extends StatelessWidget {
       body: ScreenBackground(
         asset: 'assets/backgrounds/01_splash.png',
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 8),
+              if (onContinue != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: onContinue,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.88),
+                      foregroundColor: NammaColors.deepEmerald,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(99),
+                        side: const BorderSide(color: NammaColors.hairline),
+                      ),
+                    ),
+                    child: Text(
+                      'Skip',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 12),
+
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const BrandLogo(height: 150),
-                  const SizedBox(height: 14),
-                  SectionCard(
+                  const BrandLogo(height: 148),
+                  const SizedBox(height: 12),
+                  Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFECFDF5), Color(0xFFE0F2FE)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: NammaColors.hairline),
                     ),
                     child: Column(
                       children: [
@@ -57,6 +99,7 @@ class NammaSplashScreen extends StatelessWidget {
                   ),
                 ],
               ),
+
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -64,26 +107,32 @@ class NammaSplashScreen extends StatelessWidget {
                     reduceMotion
                         ? 'assets/branding/namma_ai_mascot_transparent.png'
                         : 'assets/branding/loading_handshake.gif',
-                    width: 190,
-                    height: 190,
+                    width: 185,
+                    height: 185,
                     fit: BoxFit.contain,
                   ),
-                  const SizedBox(height: 8),
-                  SectionCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
-                    borderRadius: 99,
-                    child: Text(
-                      'Loading...',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: NammaColors.deepEmerald,
+                  const SizedBox(height: 10),
+                  if (onContinue != null)
+                    PrimaryButton(
+                      label: 'Next  →',
+                      onPressed: onContinue,
+                    )
+                  else
+                    SectionCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      borderRadius: 99,
+                      child: Text(
+                        'Loading...',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: NammaColors.deepEmerald,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ],

@@ -184,7 +184,20 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: Color(0xFF13221A),
+              ),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
+              },
+            ),
+          ),
           Text(
             isTa ? 'மீண்டும் வருக! 👋' : 'Welcome Back! 👋',
             style: GoogleFonts.plusJakartaSans(
@@ -263,7 +276,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      isTa ? 'Google மூலம் உள்நுழையவும்' : 'Login using Google',
+                      isTa ? 'Google மூலம் தொடரவும்' : 'Continue with Google',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

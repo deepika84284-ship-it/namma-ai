@@ -8,11 +8,15 @@ class ScreenBackground extends StatelessWidget {
     required this.asset,
     required this.child,
     this.useSafeArea = true,
+    this.scrimOpacity = 0.0,
+    this.scrimColor = NammaColors.pureWhite,
   });
 
   final String asset;
   final Widget child;
   final bool useSafeArea;
+  final double scrimOpacity;
+  final Color scrimColor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +32,12 @@ class ScreenBackground extends StatelessWidget {
                 Container(color: NammaColors.canvas),
           ),
         ),
+        if (scrimOpacity > 0)
+          ExcludeSemantics(
+            child: Container(
+              color: scrimColor.withValues(alpha: scrimOpacity),
+            ),
+          ),
         if (useSafeArea) SafeArea(child: child) else child,
       ],
     );
