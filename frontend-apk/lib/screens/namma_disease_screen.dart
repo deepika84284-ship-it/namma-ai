@@ -100,7 +100,7 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
                     children: [
                       Positioned.fill(
                         child: Image.asset(
-                          'assets/images/leaf-spot.png',
+                          'assets/backgrounds/18_crop_disease.png',
                           fit: BoxFit.cover,
                         ),
                       ),

@@ -169,7 +169,7 @@ class NammaProfileScreen extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    'assets/images/avatar-deepika.png',
+                    'assets/branding/namma_ai_mascot_transparent.png',
                     width: 92,
                     height: 92,
                     fit: BoxFit.cover,

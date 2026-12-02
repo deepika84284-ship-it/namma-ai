@@ -4,7 +4,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'auth_service.dart';
-import 'supabase_service.dart';
 
 /// Top-level background message handler required by Firebase Cloud Messaging.
 @pragma('vm:entry-point')
@@ -123,39 +122,10 @@ class NammaFcmService {
     }
   }
 
-  /// Stores or updates the FCM device token in Supabase `device_tokens`.
-  /// Requires an authenticated Firebase/Supabase user session for RLS.
+  /// Caches the FCM device token locally (Supabase removed; handled via Firebase/Python backend).
   static Future<bool> saveTokenToSupabase([String? tokenOverride]) async {
     final token = tokenOverride ?? _currentToken;
-    if (token == null || token.isEmpty) return false;
-
-    final client = NammaSupabaseService.clientOrNull;
-    if (client == null) return false;
-
-    final userId = NammaAuthService.currentUserId;
-    if (userId == null) {
-      debugPrint(
-        'FCM token cached locally; awaiting authenticated user for device_tokens sync.',
-      );
-      return false;
-    }
-
-    try {
-      await client.from('device_tokens').upsert(
-        {
-          'user_id': userId,
-          'token': token,
-          'platform': _detectPlatform(),
-          'is_active': true,
-        },
-        onConflict: 'user_id,token',
-      );
-      debugPrint('FCM token saved to Supabase device_tokens.');
-      return true;
-    } catch (e) {
-      debugPrint('Failed to save FCM token to Supabase: $e');
-      return false;
-    }
+    return token != null && token.isNotEmpty;
   }
 
   static String _detectPlatform() {

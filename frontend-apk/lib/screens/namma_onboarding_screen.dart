@@ -225,7 +225,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Image.asset(
-                'assets/images/farmer-login.png',
+                'assets/backgrounds/04_google_login.png',
                 width: double.infinity,
                 height: 205,
                 fit: BoxFit.cover,
@@ -463,7 +463,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
                       child: Image.asset(
-                        'assets/images/robot-mascot.png',
+                        'assets/branding/namma_ai_mascot_transparent.png',
                         height: 92,
                         width: 92,
                         fit: BoxFit.cover,

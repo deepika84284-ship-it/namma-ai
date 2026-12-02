@@ -179,7 +179,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
             child: Opacity(
               opacity: 0.95,
               child: Image.asset(
-                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
+                'assets/backgrounds/06_home.png',
                 fit: BoxFit.cover,
                 height: 180,
               ),

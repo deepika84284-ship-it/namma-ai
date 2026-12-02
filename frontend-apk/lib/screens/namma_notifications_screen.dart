@@ -117,7 +117,7 @@ class _NammaNotificationsScreenState extends State<NammaNotificationsScreen> {
             child: Opacity(
               opacity: 0.9,
               child: Image.asset(
-                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
+                'assets/backgrounds/06_home.png',
                 height: 140,
                 fit: BoxFit.cover,
               ),

@@ -25,12 +25,10 @@ import 'services/auth_service.dart';
 import 'services/fcm_service.dart';
 import 'services/local_db_service.dart';
 import 'services/supabase_data_service.dart';
-import 'services/supabase_service.dart';
 import 'widgets/app_update_dialog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NammaSupabaseService.initialize();
   await NammaFcmService.initialize();
   runApp(const NammaAiApp());
 }
@@ -58,8 +56,8 @@ class _NammaAiAppState extends State<NammaAiApp> {
       NammaDataService(api: _api, localDb: _localDb);
   final GlobalKey<NammaVoiceScreenState> _voiceKey = GlobalKey();
 
-  static const String _appVersion = '1.1.0';
-  static const int _appVersionCode = 2;
+  static const String _appVersion = '1.2.0';
+  static const int _appVersionCode = 3;
 
   late bool _showSplash;
   bool _languageSelected = false;
@@ -554,10 +552,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
                                     data: _homeData,
                                     onLanguageChanged: _changeLanguage,
                                     onQuickAsk: _openChatWithQuery,
-                                    onOpenDrawer: isDesktop
-                                        ? null
-                                        : () => _scaffoldKey.currentState
-                                            ?.openDrawer(),
+                                    onOpenDrawer: null,
                                     onOpenChat: () => _openRouteByKey('chat'),
                                     onOpenAgri: () => _openRouteByKey('agri'),
                                     onOpenSchemes: () =>
@@ -740,7 +735,7 @@ class _NammaSidebarPanel extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/images/robot-mascot.png',
+                      'assets/branding/namma_ai_mascot_transparent.png',
                       width: 44,
                       height: 44,
                       fit: BoxFit.cover,

@@ -261,7 +261,7 @@ class ClayAgriBackdrop extends StatelessWidget {
   const ClayAgriBackdrop({
     super.key,
     required this.child,
-    this.assetPath = 'assets/ui_pack/agri_bg_clay.png',
+    this.assetPath = 'assets/backgrounds/06_home.png',
     this.imageOpacity = 0.52,
   });
 

@@ -141,7 +141,7 @@ class _NammaHealthScreenState extends State<NammaHealthScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: Image.asset(
-                  'assets/images/healthcare-banner.png',
+                  'assets/backgrounds/20_health.png',
                   width: double.infinity,
                   height: 168,
                   fit: BoxFit.cover,

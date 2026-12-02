@@ -478,7 +478,7 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
           Row(
             children: [
               Image.asset(
-                'assets/ui_pack/robot_mascot.gif',
+                'assets/animations/namma_ai_handshake_loading.gif',
                 height: 38,
                 width: 38,
                 fit: BoxFit.contain,

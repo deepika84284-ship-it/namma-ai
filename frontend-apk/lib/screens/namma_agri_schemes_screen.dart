@@ -211,7 +211,7 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
               ClipRRect(
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                 child: Image.asset(
-                  'assets/images/paddy-field.png',
+                  'assets/backgrounds/08_agriculture.png',
                   height: 190,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -447,7 +447,7 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
                     right: 16,
                     bottom: 0,
                     child: Image.asset(
-                      'assets/ui_pack/farmer_illustration.png',
+                      'assets/backgrounds/03_onboarding.png',
                       height: 135,
                       fit: BoxFit.contain,
                     ),

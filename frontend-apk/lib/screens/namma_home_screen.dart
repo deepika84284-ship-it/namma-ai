@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/clay_widgets.dart';
+import '../widgets/namma_background.dart';
 
 class NammaHomeScreen extends StatefulWidget {
   const NammaHomeScreen({
@@ -172,10 +173,10 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
           }).toList();
 
     return Scaffold(
-      body: ClayAgriBackdrop(
-        imageOpacity: 0.52,
-        child: SafeArea(
-          child: SingleChildScrollView(
+      body: NammaBackground(
+        asset: 'assets/backgrounds/06_home.png',
+        scrimOpacity: 0.0,
+        child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Column(
@@ -660,7 +661,6 @@ class _NammaHomeScreenState extends State<NammaHomeScreen> {
               ],
             ),
           ),
-        ),
       ),
     );
   }

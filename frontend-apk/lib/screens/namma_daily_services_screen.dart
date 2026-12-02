@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../widgets/clay_widgets.dart';
+import '../widgets/namma_background.dart';
 import 'namma_weather_screen.dart';
 
 class NammaDailyServicesScreen extends StatefulWidget {
@@ -109,10 +110,10 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
           ),
         ),
       ),
-      body: ClayAgriBackdrop(
-        imageOpacity: 0.52,
-        child: SafeArea(
-            child: SingleChildScrollView(
+      body: NammaBackground(
+        asset: 'assets/backgrounds/21_daily_services.png',
+        scrimOpacity: 0.0,
+        child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: Column(
@@ -222,7 +223,6 @@ class _NammaDailyServicesScreenState extends State<NammaDailyServicesScreen> {
                 ],
               ),
             ),
-          ),
       ),
     );
   }

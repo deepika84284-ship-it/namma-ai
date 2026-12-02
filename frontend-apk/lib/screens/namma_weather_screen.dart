@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../theme/namma_theme.dart';
 import '../widgets/clay_widgets.dart';
+import '../widgets/namma_background.dart';
 
 class NammaWeatherScreen extends StatefulWidget {
   const NammaWeatherScreen({
@@ -114,8 +115,9 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
           ),
         ],
       ),
-      body: ClayAgriBackdrop(
-        imageOpacity: 0.50,
+      body: NammaBackground(
+        asset: 'assets/backgrounds/08_agriculture.png',
+        scrimOpacity: 0.0,
         child: RefreshIndicator(
         color: NammaColors.primaryGreen,
         onRefresh: () => _loadWeather(_activeCity),

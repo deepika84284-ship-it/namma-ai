@@ -151,7 +151,7 @@ class _NammaSavedScreenState extends State<NammaSavedScreen> {
             child: Opacity(
               opacity: 0.9,
               child: Image.asset(
-                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
+                'assets/backgrounds/06_home.png',
                 fit: BoxFit.cover,
                 height: 140,
               ),
