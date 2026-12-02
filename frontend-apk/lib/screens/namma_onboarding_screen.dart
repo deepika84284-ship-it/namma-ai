@@ -417,50 +417,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
           const SizedBox(height: 8),
 
           // Shield + Robot Card
-          Center(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(34, 18, 34, 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFDCFCE7), Color(0xFFFFFFFF)],
-                ),
-                border: Border.all(color: const Color(0xFFCCEAD7), width: 1.2),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF169C49),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(Icons.shield_rounded, color: Colors.white, size: 30),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        'assets/branding/namma_ai_mascot_transparent.png',
-                        height: 92,
-                        width: 92,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const Center(child: BrandLogo(height: 112)),
 
           const SizedBox(height: 24),
 
