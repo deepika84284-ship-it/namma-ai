@@ -159,6 +159,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       body: ScreenBackground(
         asset: 'assets/backgrounds/03_onboarding.png',
         useSafeArea: false,
+        scrimOpacity: 0.44,
         child: SafeArea(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 280),
@@ -184,66 +185,44 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: Color(0xFF13221A),
+          if (Navigator.canPop(context))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: Color(0xFF122318),
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
             ),
-          ),
+          const SizedBox(height: 12),
+          const Center(child: BrandLogo(height: 112)),
+          const SizedBox(height: 16),
           Text(
-            isTa ? 'மீண்டும் வருக! 👋' : 'Welcome Back! 👋',
+            isTa ? 'நம்ம AI-க்கு வரவேற்கிறோம்!' : 'Welcome to Namma AI',
+            textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF13221A),
+              color: const Color(0xFF122318),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            isTa ? 'தொடர உள்நுழையவும்' : 'Login to continue',
+            isTa
+                ? 'விவசாயம், அரசு திட்டங்கள் மற்றும் சுகாதார உதவிக்கு உள்நுழையவும்'
+                : 'Sign in for farming, welfare schemes & health support',
+            textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: const Color(0xFF4C6356),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1F3B2B),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
 
-          // Realistic Farmer + AI Robot Hero Banner (farmer-login.png)
-          Container(
-            height: 205,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0F4C28).withValues(alpha: 0.12),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/backgrounds/04_google_login.png',
-                width: double.infinity,
-                height: 205,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // "Login using Google" Card Button
+          // "Continue with Google" Card Button
           Material(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
