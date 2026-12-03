@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/namma_theme.dart';
 
@@ -68,7 +69,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
     });
   }
 
-  void _handleSendOtp() {
+  Future<void> _handleSendOtp() async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,17 +84,73 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       );
       return;
     }
-    setState(() => _currentStep = 1);
-    _startTimer();
+    setState(() => _loading = true);
+    try {
+      await ZenithApiService().sendEmailOtp(email);
+      if (!mounted) return;
+      for (final c in _otpControllers) {
+        c.clear();
+      }
+      setState(() => _currentStep = 1);
+      _startTimer();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.language == 'ta'
+                ? '$email முகவரிக்கு OTP அனுப்பப்பட்டது'
+                : 'OTP sent to $email',
+          ),
+          backgroundColor: NammaColors.deepEmerald,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$e'),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _handleVerifyOtp() async {
+    final email = _emailCtrl.text.trim();
+    final otp = _otpControllers.map((c) => c.text.trim()).join();
+    if (otp.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.language == 'ta'
+                ? '6 இலக்க OTP குறியீட்டை உள்ளிடவும்'
+                : 'Please enter the 6-digit OTP code',
+          ),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
     setState(() => _loading = true);
     try {
+      final res = await ZenithApiService().verifyEmailOtp(
+        email: email,
+        otp: otp,
+      );
+      final user = res['user'] as Map<String, dynamic>? ?? {};
       await widget.onContinue(
         provider: 'otp',
-        name: 'M Deepika',
-        village: 'Thanjavur',
+        name: (user['name'] ?? email.split('@').first).toString(),
+        village: (user['village'] ?? 'Thanjavur').toString(),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$e'),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
       );
     } finally {
       if (mounted) setState(() => _loading = false);

@@ -243,7 +243,7 @@ class NammaDataService {
 
     try {
       final res = await api.getSavedItems();
-      final list = (res['items'] as List<dynamic>? ?? [])
+      final list = ((res['saved_items'] ?? res['items']) as List<dynamic>? ?? [])
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       if (list.isNotEmpty) {

@@ -27,6 +27,19 @@ class NammaOfflineScreen extends StatefulWidget {
 }
 
 class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
+  int _cachedCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCount();
+  }
+
+  Future<void> _loadCount() async {
+    final c = await widget.localDb.getOfflineHistoryCount();
+    if (mounted) setState(() => _cachedCount = c);
+  }
+
   void _showOfflineDataSheet() {
     final isTa = widget.language == 'ta';
     showModalBottomSheet(
@@ -136,9 +149,11 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
 
             const SizedBox(height: 24),
 
-            // "You are Offline" & "No internet connection"
+            // Online / Offline Status Heading
             Text(
-              isTa ? 'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்' : 'You are Offline',
+              widget.isOnline
+                  ? (isTa ? 'இணையம் இணைக்கப்பட்டுள்ளது' : 'You are Online')
+                  : (isTa ? 'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்' : 'You are Offline'),
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 22,
@@ -148,7 +163,13 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              isTa ? 'இணைய இணைப்பு இல்லை' : 'No internet connection',
+              widget.isOnline
+                  ? (isTa
+                      ? 'ஆஃப்லைன் பதிவுகள்: $_cachedCount'
+                      : 'Synced • $_cachedCount cached chats')
+                  : (isTa
+                      ? 'இணைய இணைப்பு இல்லை • $_cachedCount சேமிப்புகள்'
+                      : 'No internet connection • $_cachedCount cached'),
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
                 fontSize: 14,

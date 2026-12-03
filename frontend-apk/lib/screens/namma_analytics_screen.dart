@@ -19,6 +19,7 @@ class NammaAnalyticsScreen extends StatefulWidget {
 
 class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
   bool _isLoading = true;
+  String? _errorMessage;
   Map<String, dynamic> _metrics = {};
   List<Map<String, dynamic>> _categories = [];
   List<Map<String, dynamic>> _faqs = [];
@@ -30,6 +31,10 @@ class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
   }
 
   Future<void> _fetchAnalytics() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final res = await widget.api.getAnalyticsSummary();
       if (mounted) {
@@ -40,8 +45,13 @@ class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
           _isLoading = false;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = e.toString();
+        });
+      }
     }
   }
 
@@ -66,7 +76,39 @@ class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: NammaColors.primaryGreen))
-          : SingleChildScrollView(
+          : _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_rounded, size: 42, color: Colors.grey),
+                        const SizedBox(height: 12),
+                        Text(
+                          isTa ? 'புள்ளிவிவரம் ஏற்ற முடியவில்லை' : 'Could not load analytics',
+                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 15),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _fetchAnalytics,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: NammaColors.primaryGreen,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(isTa ? 'மீண்டும் முயற்சி' : 'Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

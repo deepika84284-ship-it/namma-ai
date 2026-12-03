@@ -20,6 +20,7 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
     with SingleTickerProviderStateMixin {
   bool _scanning = false;
   bool _leafHealthy = false;
+  String? _backendDiagnosis;
   late final AnimationController _laserCtrl;
 
   @override
@@ -37,16 +38,75 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
     super.dispose();
   }
 
-  void _scanLeaf() {
+  Future<void> _scanLeaf() async {
+    if (_scanning) return;
     setState(() => _scanning = true);
-    Future.delayed(const Duration(milliseconds: 1000), () {
-      if (mounted) {
-        setState(() {
-          _scanning = false;
-          _leafHealthy = !_leafHealthy;
-        });
+    try {
+      final res = await widget.api.diagnoseCrop(
+        cropName: 'Paddy (நெல்)',
+        symptom: 'Brown spots on leaves with yellow margins',
+        language: widget.language,
+      );
+      final text = (res['diagnosis'] ?? '').toString();
+      if (!mounted) return;
+      setState(() {
+        _scanning = false;
+        _backendDiagnosis = text;
+        _leafHealthy = text.toLowerCase().contains('healthy');
+      });
+      if (text.isNotEmpty) {
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.white,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          builder: (ctx) => Padding(
+            padding: const EdgeInsets.all(24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.language == 'ta'
+                        ? 'AI பயிர் நோய் பகுப்பாய்வு'
+                        : 'AI Crop Diagnosis',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF13221A),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _backendDiagnosis!,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: const Color(0xFF334155),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       }
-    });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _scanning = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.language == 'ta'
+                ? 'AI நோய் பகுப்பாய்வு சேவை இப்போது கிடைக்கவில்லை'
+                : 'AI diagnosis unavailable: $e',
+          ),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+    }
   }
 
   @override

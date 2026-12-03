@@ -339,6 +339,42 @@ class ZenithApiService {
     return _get('/api/weather$qs');
   }
 
+  // /api/auth/otp
+  Future<Map<String, dynamic>> sendEmailOtp(String email) =>
+      _post('/api/auth/otp/send', {'email': email});
+
+  Future<Map<String, dynamic>> verifyEmailOtp({
+    required String email,
+    required String otp,
+    String? name,
+    String? village,
+  }) async {
+    final res = await _post('/api/auth/otp/verify', {
+      'email': email,
+      'otp': otp,
+      if (name != null) 'name': name,
+      if (village != null) 'village': village,
+    });
+    _accessToken = res['access_token'] as String?;
+    return res;
+  }
+
+  // /api/agriculture/recommend
+  Future<Map<String, dynamic>> recommendCrops({
+    required String soilType,
+    String location = 'Thanjavur',
+    String season = 'Kuruvai',
+    String waterAvailability = 'Moderate',
+    String language = 'ta',
+  }) =>
+      _post('/api/agriculture/recommend', {
+        'soil_type': soilType,
+        'location': location,
+        'season': season,
+        'water_availability': waterAvailability,
+        'language': language,
+      });
+
   // /api/app/update
   Future<Map<String, dynamic>> checkAppUpdate({
     required String currentVersion,
