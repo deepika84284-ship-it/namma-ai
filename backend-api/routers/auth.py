@@ -36,7 +36,7 @@ def _send_otp_email(to_email: str, otp: str) -> None:
     host = os.getenv("SMTP_HOST", "").strip()
     port = int(os.getenv("SMTP_PORT", "587").strip() or "587")
     user = os.getenv("SMTP_USER", "").strip()
-    password = os.getenv("SMTP_PASS", "").strip()
+    password = os.getenv("SMTP_PASS", "").replace(" ", "").strip()
     sender = os.getenv("SMTP_FROM", user).strip() or user
 
     if not host or not user or not password:
@@ -53,10 +53,28 @@ def _send_otp_email(to_email: str, otp: str) -> None:
         f"Vanakkam!\n\nYour Namma AI verification code is: {otp}\n"
         "This code expires in 5 minutes. Do not share it with anyone.\n"
     )
-    with smtplib.SMTP(host, port, timeout=12) as server:
-        server.starttls()
-        server.login(user, password)
-        server.send_message(msg)
+    try:
+        if port == 465:
+            with smtplib.SMTP_SSL(host, port, timeout=12) as server:
+                server.ehlo()
+                server.login(user, password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(host, port, timeout=12) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(user, password)
+                server.send_message(msg)
+    except (smtplib.SMTPAuthenticationError, smtplib.SMTPServerDisconnected) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "SMTP authentication rejected by mail server. "
+                "For Gmail, use a 16-letter App Password from myaccount.google.com/apppasswords "
+                f"({exc})."
+            ),
+        )
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
