@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -244,7 +245,10 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/16_ai_chat.png',
+        useSafeArea: false,
+        child: Column(
         children: [
           // Chat Messages List
           Expanded(
@@ -418,6 +422,7 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -478,7 +483,7 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
           Row(
             children: [
               Image.asset(
-                'assets/ui_pack/robot_mascot.gif',
+                'assets/animations/namma_ai_handshake_loading.gif',
                 height: 38,
                 width: 38,
                 fit: BoxFit.contain,

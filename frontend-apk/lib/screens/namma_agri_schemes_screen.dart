@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import 'namma_daily_services_screen.dart';
@@ -175,10 +176,14 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/08_agriculture.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: _segment == 0 ? _buildAgricultureScreen(isTa) : _buildGovernmentSchemesScreen(isTa),
+      ),
       ),
     );
   }
@@ -211,7 +216,7 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
               ClipRRect(
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                 child: Image.asset(
-                  'assets/images/paddy-field.png',
+                  'assets/backgrounds/08_agriculture.png',
                   height: 190,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -447,7 +452,7 @@ class NammaAgriSchemesScreenState extends State<NammaAgriSchemesScreen> {
                     right: 16,
                     bottom: 0,
                     child: Image.asset(
-                      'assets/ui_pack/farmer_illustration.png',
+                      'assets/backgrounds/03_onboarding.png',
                       height: 135,
                       fit: BoxFit.contain,
                     ),

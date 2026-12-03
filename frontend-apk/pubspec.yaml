@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.0
@@ -41,7 +41,6 @@ dependencies:
   flutter_tts: ^4.2.5
   sqflite: ^2.4.6
   path: ^1.9.1
-  supabase_flutter: ^2.18.3
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   firebase_auth: ^7.1.0
@@ -71,13 +70,9 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
-    - assets/ui_pack/robot_mascot.gif
-    - assets/ui_pack/farmer_illustration.png
-    - assets/ui_pack/Airy Paddy Fields with Countryside Hut.png
-    - assets/ui_pack/Misty Pastoral Rice Fields and Hut.png
-    - assets/ui_pack/Serene Green Voice Assistant Landscape.png
-    - assets/ui_pack/Eco-Farming Technology Landscape.png
+    - assets/backgrounds/
+    - assets/branding/
+    - assets/animations/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

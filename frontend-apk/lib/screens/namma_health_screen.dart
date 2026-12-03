@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
@@ -118,7 +119,10 @@ class _NammaHealthScreenState extends State<NammaHealthScreen> {
           ],
         ),
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/20_health.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Column(
@@ -141,7 +145,7 @@ class _NammaHealthScreenState extends State<NammaHealthScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: Image.asset(
-                  'assets/images/healthcare-banner.png',
+                  'assets/backgrounds/20_health.png',
                   width: double.infinity,
                   height: 168,
                   fit: BoxFit.cover,
@@ -294,6 +298,7 @@ class _NammaHealthScreenState extends State<NammaHealthScreen> {
             const SizedBox(height: 30),
           ],
         ),
+      ),
       ),
     );
   }

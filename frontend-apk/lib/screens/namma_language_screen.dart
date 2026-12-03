@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme/namma_theme.dart';
+import '../widgets/namma_components.dart';
 
 class NammaLanguageScreen extends StatefulWidget {
   const NammaLanguageScreen({
@@ -28,122 +31,91 @@ class _NammaLanguageScreenState extends State<NammaLanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTa = _selected == 'ta';
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF8AD8FF), Color(0xFFE1F3FF), Color(0xFFF8FFFB)],
-            stops: [0.0, 0.42, 1.0],
-          ),
-        ),
-        child: SafeArea(
+      backgroundColor: NammaColors.canvas,
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/02_language.png',
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (Navigator.canPop(context))
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded,
-                        color: Color(0xFF0F2419)),
-                    onPressed: () => Navigator.pop(context),
+                  child: SectionCard(
+                    padding: EdgeInsets.zero,
+                    borderRadius: 99,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: NammaColors.textDark,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ),
-                )
-              else
-                const SizedBox(height: 28),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                ),
+              const SizedBox(height: 12),
+              SectionCard(
+                padding: const EdgeInsets.all(20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const Center(child: BrandLogo(height: 84)),
+                    const SizedBox(height: 14),
                     Text(
-                      'Welcome to\nNamma AI',
-                      textAlign: TextAlign.center,
+                      isTa
+                          ? 'நம்ம AI-க்கு வரவேற்கிறோம்!'
+                          : 'Welcome to Namma AI',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 26,
+                        fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F2419),
+                        color: NammaColors.textDark,
                         height: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
-                      'Choose your language',
+                      isTa
+                          ? 'தொடர உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்'
+                          : 'Choose your preferred language to continue',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        color: const Color(0xFF557061),
+                        color: NammaColors.textMuted,
                       ),
-                    ),
-                    const SizedBox(height: 26),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildLangCard(
-                            code: 'ta',
-                            badge: 'அ',
-                            title: 'தமிழ்',
-                            subtitle: '(Tamil)',
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: _buildLangCard(
-                            code: 'en',
-                            badge: 'EN',
-                            title: 'English',
-                            subtitle: '(English)',
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
-                child: Image.asset(
-                  'assets/images/rural-village.png',
-                  height: 145,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
+              const SizedBox(height: 16),
+              _buildLangCard(
+                code: 'ta',
+                badge: 'அ',
+                title: 'தமிழ்',
+                subtitle: 'Tamil • குரல் மற்றும் உரை உதவி',
               ),
-              Container(
-                color: const Color(0xFF15803D),
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      widget.onLanguageSelected(_selected);
-                      if (widget.onContinue != null) {
-                        widget.onContinue!();
-                      } else if (Navigator.canPop(context)) {
-                        Navigator.pop(context);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF22C55E),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      _selected == 'ta'
-                          ? 'தொடரவும் (Continue) →'
-                          : 'Continue →',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
+              const SizedBox(height: 12),
+              _buildLangCard(
+                code: 'en',
+                badge: 'EN',
+                title: 'English',
+                subtitle: 'English • Voice & Smart Assistant',
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: isTa ? 'தொடரவும் (Continue)' : 'Continue',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  widget.onLanguageSelected(_selected);
+                  if (widget.onContinue != null) {
+                    widget.onContinue!();
+                  } else if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
               ),
             ],
           ),
@@ -159,73 +131,69 @@ class _NammaLanguageScreenState extends State<NammaLanguageScreen> {
     required String subtitle,
   }) {
     final isSelected = _selected == code;
-    return GestureDetector(
+
+    return SectionCard(
       onTap: () {
+        HapticFeedback.selectionClick();
         setState(() => _selected = code);
         widget.onLanguageSelected(code);
       },
-      child: Stack(
-        clipBehavior: Clip.none,
+      borderColor:
+          isSelected ? NammaColors.primaryGreen : NammaColors.hairline,
+      color: isSelected ? NammaColors.pureWhite : NammaColors.pureWhite,
+      child: Row(
         children: [
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFFF0FDF4) : Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isSelected
-                    ? const Color(0xFF16A34A)
-                    : const Color(0xFFD7EDE0),
-                width: 2,
+              color: isSelected
+                  ? NammaColors.primaryGreen
+                  : NammaColors.lightGreen,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              badge,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: isSelected ? Colors.white : NammaColors.deepEmerald,
               ),
             ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  badge,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: code == 'ta'
-                        ? const Color(0xFF15803D)
-                        : const Color(0xFF0284C7),
-                  ),
-                ),
-                const SizedBox(height: 8),
                 Text(
                   title,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F2419),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: NammaColors.textDark,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    color: const Color(0xFF859E8F),
+                    fontSize: 13,
+                    color: NammaColors.textMuted,
                   ),
                 ),
               ],
             ),
           ),
-          if (isSelected)
-            Positioned(
-              top: -8,
-              right: -8,
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF16A34A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check_rounded,
-                    color: Colors.white, size: 15),
-              ),
-            ),
+          Icon(
+            isSelected
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color:
+                isSelected ? NammaColors.primaryGreen : NammaColors.textMuted,
+            size: 24,
+          ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../widgets/namma_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -169,7 +170,10 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
         ),
         centerTitle: false,
       ),
-      body: Stack(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/15_voice_assistant.png',
+        useSafeArea: false,
+        child: Stack(
         children: [
           // Background bottom village landscape
           Positioned(
@@ -179,7 +183,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
             child: Opacity(
               opacity: 0.95,
               child: Image.asset(
-                'assets/ui_pack/Airy Paddy Fields with Countryside Hut (1).png',
+                'assets/backgrounds/06_home.png',
                 fit: BoxFit.cover,
                 height: 180,
               ),
@@ -370,6 +374,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }

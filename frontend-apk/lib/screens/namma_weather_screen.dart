@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../theme/namma_theme.dart';
+import '../widgets/namma_components.dart';
 
 class NammaWeatherScreen extends StatefulWidget {
   const NammaWeatherScreen({
@@ -113,7 +114,9 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/08_agriculture.png',
+        child: RefreshIndicator(
         color: NammaColors.primaryGreen,
         onRefresh: () => _loadWeather(_activeCity),
         child: ListView(
@@ -231,11 +234,16 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
             const SizedBox(height: 16),
 
             if (_loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 60),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: NammaColors.primaryGreen,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: SectionCard(
+                  child: Center(
+                    child: LoadingState(
+                      label: _isTa
+                          ? 'வானிலை தகவல் ஏற்றப்படுகிறது...'
+                          : 'Loading live weather...',
+                      compact: true,
+                    ),
                   ),
                 ),
               )
@@ -281,16 +289,9 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0EA5E9),
-                      Color(0xFF16A34A),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: NammaShadows.floating,
+                  color: NammaColors.primaryGreen,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: NammaColors.deepEmerald, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,6 +556,7 @@ class _NammaWeatherScreenState extends State<NammaWeatherScreen> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,160 +1,139 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme/namma_theme.dart';
+import '../widgets/namma_components.dart';
 
-class NammaSplashScreen extends StatefulWidget {
-  const NammaSplashScreen({super.key});
+class NammaSplashScreen extends StatelessWidget {
+  const NammaSplashScreen({
+    super.key,
+    this.onContinue,
+  });
 
-  @override
-  State<NammaSplashScreen> createState() => _NammaSplashScreenState();
-}
-
-class _NammaSplashScreenState extends State<NammaSplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _floatAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat(reverse: true);
-    _floatAnim = Tween<double>(begin: -5, end: 5).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF7DD3FC), // Bright Sky-Blue
-              Color(0xFFDCFCE7), // Soft Mint
-              Color(0xFF16A34A), // Emerald Green
-            ],
-            stops: [0.0, 0.52, 1.0],
-          ),
-        ),
-        child: SafeArea(
+      backgroundColor: NammaColors.canvas,
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/01_splash.png',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 24),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _floatAnim,
-                      builder: (_, child) => Transform.translate(
-                        offset: Offset(0, _floatAnim.value),
-                        child: child,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF15803D)
-                                  .withValues(alpha: 0.16),
-                              blurRadius: 24,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.asset(
-                            'assets/images/namma_ai_logo.png',
-                            height: 150,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(
-                      'Namma AI',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF052E16),
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Your Rural AI Assistant',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0B5328),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
+              if (onContinue != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: onContinue,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.88),
+                      foregroundColor: NammaColors.deepEmerald,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 6,
+                        vertical: 8,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.72),
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(99),
+                        side: const BorderSide(color: NammaColors.hairline),
                       ),
+                    ),
+                    child: Text(
+                      'Skip',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 12),
+
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandLogo(height: 148),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFECFDF5), Color(0xFFE0F2FE)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: NammaColors.hairline),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Namma AI',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: NammaColors.textDark,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'உங்கள் கிராமப்புற AI உதவியாளர் • Rural AI Assistant',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: NammaColors.deepEmerald,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    reduceMotion
+                        ? 'assets/branding/namma_ai_mascot_transparent.png'
+                        : 'assets/branding/loading_handshake.gif',
+                    width: 185,
+                    height: 185,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: 10),
+                  if (onContinue != null)
+                    PrimaryButton(
+                      label: 'Next  →',
+                      onPressed: onContinue,
+                    )
+                  else
+                    SectionCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      borderRadius: 99,
                       child: Text(
-                        '— Ask • Learn • Grow —',
+                        'Loading...',
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF15803D),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: NammaColors.deepEmerald,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 36),
-                child: Column(
-                  children: [
-                    const SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 3,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Loading...',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ],
           ),

@@ -3,35 +3,50 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zenith_app/main.dart';
 
 void main() {
-  testWidgets('NammaAiApp renders full flow, live search, and Explore rail',
+  testWidgets('NammaAiApp full UI flow: Splash -> Language -> Login -> Home -> Explore -> History -> Profile',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(const NammaAiApp(showSplash: true));
     await tester.pump();
     expect(find.text('Namma AI'), findsOneWidget);
+    expect(find.text('Next  →'), findsOneWidget);
 
-    // Splash -> Language
-    await tester.pump(const Duration(milliseconds: 2300));
+    // Splash -> Language via Next button
+    await tester.tap(find.text('Next  →'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome to\nNamma AI'), findsOneWidget);
+    expect(find.text('நம்ம AI-க்கு வரவேற்கிறோம்!'), findsOneWidget);
+    expect(find.text('தமிழ்'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
 
-    // Language -> Login
-    await tester.tap(find.text('தொடரவும் (Continue) →'));
+    // Language -> Onboarding / Login
+    await tester.tap(find.text('தொடரவும் (Continue)'));
     await tester.pumpAndSettle();
-    expect(find.text('Google மூலம் உள்நுழையவும்'), findsOneWidget);
+    expect(find.text('Google மூலம் தொடரவும்'), findsOneWidget);
 
     // Login -> Home
-    await tester.tap(find.text('Google மூலம் உள்நுழையவும்'));
+    await tester.tap(find.text('Google மூலம் தொடரவும்'));
     await tester.pumpAndSettle();
-    expect(find.text('AI அரட்டை'), findsWidgets);
+    expect(find.text('விவசாயம்'), findsWidgets);
+    expect(find.text('அரசு திட்டங்கள்'), findsWidgets);
 
-    // Test Real Working Search Bar filtering
-    await tester.enterText(find.byType(TextField).first, 'Kisan');
+    // Switch language via top Tamil / EN toggle
+    await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
-    expect(find.text('PM Kisan & அரசு திட்டங்கள்'), findsOneWidget);
+    expect(find.text('Agriculture'), findsOneWidget);
 
-    // Test Meesho-style Explore screen via Sidebar
-    await tester.tap(find.text('பிரிவுகள்').first);
+    // Navigate via bottom navigation: Explore -> History -> Profile
+    await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('அனைத்து பிரிவுகள் (Explore)'), findsOneWidget);
+    expect(find.text('Explore Services'), findsOneWidget);
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chat History'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile'), findsWidgets);
   });
 }

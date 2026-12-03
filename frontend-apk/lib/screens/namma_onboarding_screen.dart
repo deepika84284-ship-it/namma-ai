@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/namma_components.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
@@ -244,15 +245,10 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF98D8FF), Color(0xFFE1F4FF), Color(0xFFF8FFF9)],
-            stops: [0.0, 0.48, 1.0],
-          ),
-        ),
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/03_onboarding.png',
+        useSafeArea: false,
+        scrimOpacity: 0.44,
         child: SafeArea(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 280),
@@ -278,53 +274,44 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 6),
+          if (Navigator.canPop(context))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: Color(0xFF122318),
+                ),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          const SizedBox(height: 12),
+          const Center(child: BrandLogo(height: 112)),
+          const SizedBox(height: 16),
           Text(
-            isTa ? 'மீண்டும் வருக! 👋' : 'Welcome Back! 👋',
+            isTa ? 'நம்ம AI-க்கு வரவேற்கிறோம்!' : 'Welcome to Namma AI',
+            textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF13221A),
+              color: const Color(0xFF122318),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            isTa ? 'தொடர உள்நுழையவும்' : 'Login to continue',
+            isTa
+                ? 'விவசாயம், அரசு திட்டங்கள் மற்றும் சுகாதார உதவிக்கு உள்நுழையவும்'
+                : 'Sign in for farming, welfare schemes & health support',
+            textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: const Color(0xFF4C6356),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1F3B2B),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
 
-          // Realistic Farmer + AI Robot Hero Banner (farmer-login.png)
-          Container(
-            height: 205,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0F4C28).withValues(alpha: 0.12),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/images/farmer-login.png',
-                width: double.infinity,
-                height: 205,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // "Login using Google" Card Button
+          // "Continue with Google" Card Button
           Material(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -357,7 +344,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      isTa ? 'Google மூலம் உள்நுழையவும்' : 'Login using Google',
+                      isTa ? 'Google மூலம் தொடரவும்' : 'Continue with Google',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -519,50 +506,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
           const SizedBox(height: 8),
 
           // Shield + Robot Card
-          Center(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(34, 18, 34, 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFDCFCE7), Color(0xFFFFFFFF)],
-                ),
-                border: Border.all(color: const Color(0xFFCCEAD7), width: 1.2),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF169C49),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(Icons.shield_rounded, color: Colors.white, size: 30),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        'assets/images/robot-mascot.png',
-                        height: 92,
-                        width: 92,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const Center(child: BrandLogo(height: 112)),
 
           const SizedBox(height: 24),
 

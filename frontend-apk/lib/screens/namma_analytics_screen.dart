@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 import '../theme/namma_theme.dart';
@@ -74,7 +75,10 @@ class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: NammaColors.deepEmerald),
       ),
-      body: _isLoading
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/25_analytics.png',
+        useSafeArea: false,
+        child: _isLoading
           ? const Center(child: CircularProgressIndicator(color: NammaColors.primaryGreen))
           : _errorMessage != null
               ? Center(
@@ -291,6 +295,7 @@ class _NammaAnalyticsScreenState extends State<NammaAnalyticsScreen> {
                 ],
               ),
             ),
+      ),
     );
   }
 }

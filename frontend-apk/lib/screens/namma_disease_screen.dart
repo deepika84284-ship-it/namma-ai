@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
 
@@ -131,7 +132,10 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
           ),
         ),
       ),
-      body: SingleChildScrollView(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/18_crop_disease.png',
+        useSafeArea: false,
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Column(
@@ -160,7 +164,7 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
                     children: [
                       Positioned.fill(
                         child: Image.asset(
-                          'assets/images/leaf-spot.png',
+                          'assets/backgrounds/18_crop_disease.png',
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -415,6 +419,7 @@ class _NammaDiseaseScreenState extends State<NammaDiseaseScreen>
             ),
           ],
         ),
+      ),
       ),
     );
   }

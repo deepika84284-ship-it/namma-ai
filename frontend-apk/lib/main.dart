@@ -25,12 +25,12 @@ import 'services/auth_service.dart';
 import 'services/fcm_service.dart';
 import 'services/local_db_service.dart';
 import 'services/supabase_data_service.dart';
-import 'services/supabase_service.dart';
+import 'theme/namma_theme.dart';
 import 'widgets/app_update_dialog.dart';
+import 'widgets/namma_bottom_nav.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NammaSupabaseService.initialize();
   await NammaFcmService.initialize();
   runApp(const NammaAiApp());
 }
@@ -58,8 +58,8 @@ class _NammaAiAppState extends State<NammaAiApp> {
       NammaDataService(api: _api, localDb: _localDb);
   final GlobalKey<NammaVoiceScreenState> _voiceKey = GlobalKey();
 
-  static const String _appVersion = '1.0.0';
-  static const int _appVersionCode = 1;
+  static const String _appVersion = '1.2.0';
+  static const int _appVersionCode = 3;
 
   late bool _showSplash;
   bool _languageSelected = false;
@@ -147,15 +147,6 @@ class _NammaAiAppState extends State<NammaAiApp> {
         },
       };
     }
-    if (_showSplash) {
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (mounted) {
-          setState(() => _showSplash = false);
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _maybeShowUpdateDialog());
-        }
-      });
-    }
     _checkForAppUpdate();
     _refreshAll();
   }
@@ -242,6 +233,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
           ..._homeData,
           'user': profile,
           'offline_cached_count': profile['offline_cached_count'] ?? 2,
+          'recent_queries': history,
         };
         _language = (profile['language'] as String?) ?? _language;
         _queries = history;
@@ -514,16 +506,15 @@ class _NammaAiAppState extends State<NammaAiApp> {
       navigatorKey: _navKey,
       title: 'Namma AI',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7FAF5),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF16A34A),
-          surface: const Color(0xFFF7FAF5),
-        ),
-      ),
+      theme: NammaTheme.light(),
       home: _showSplash
-          ? const NammaSplashScreen()
+          ? NammaSplashScreen(
+              onContinue: () {
+                setState(() => _showSplash = false);
+                WidgetsBinding.instance
+                    .addPostFrameCallback((_) => _maybeShowUpdateDialog());
+              },
+            )
           : !_languageSelected
               ? NammaLanguageScreen(
                   currentLanguage: _language,
@@ -554,10 +545,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
                                     data: _homeData,
                                     onLanguageChanged: _changeLanguage,
                                     onQuickAsk: _openChatWithQuery,
-                                    onOpenDrawer: isDesktop
-                                        ? null
-                                        : () => _scaffoldKey.currentState
-                                            ?.openDrawer(),
+                                    onOpenDrawer: null,
                                     onOpenChat: () => _openRouteByKey('chat'),
                                     onOpenAgri: () => _openRouteByKey('agri'),
                                     onOpenSchemes: () =>
@@ -622,16 +610,17 @@ class _NammaAiAppState extends State<NammaAiApp> {
                               ),
                             ),
 
-                            // 4-Tab Bottom Navigation Bar on Mobile
+                            // Animated Floating Bottom Navigation Bar on Mobile (Section 5)
                             if (!isDesktop)
                               Positioned(
                                 left: 14,
                                 right: 14,
                                 bottom:
                                     MediaQuery.of(context).padding.bottom + 10,
-                                child: _FourTabBottomNav(
+                                child: NammaFloatingBottomNav(
                                   currentIndex: _tabIndex,
                                   language: _language,
+                                  onCenterTap: () => _openRouteByKey('voice'),
                                   onTap: (i) {
                                     HapticFeedback.selectionClick();
                                     setState(() => _tabIndex = i);
@@ -643,18 +632,7 @@ class _NammaAiAppState extends State<NammaAiApp> {
 
                         return Scaffold(
                           key: _scaffoldKey,
-                          backgroundColor: const Color(0xFFF7FAF5),
-                          drawer: isDesktop
-                              ? null
-                              : Drawer(
-                                  child: _NammaSidebarPanel(
-                                    language: _language,
-                                    onSelect: (key) {
-                                      Navigator.of(context).pop();
-                                      _openRouteByKey(key);
-                                    },
-                                  ),
-                                ),
+                          backgroundColor: NammaColors.canvas,
                           body: isDesktop
                               ? Row(
                                   children: [
@@ -740,7 +718,7 @@ class _NammaSidebarPanel extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/images/robot-mascot.png',
+                      'assets/branding/namma_ai_mascot_transparent.png',
                       width: 44,
                       height: 44,
                       fit: BoxFit.cover,

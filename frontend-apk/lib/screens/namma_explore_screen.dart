@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/namma_theme.dart';
+import '../widgets/namma_components.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class NammaExploreScreen extends StatefulWidget {
@@ -224,110 +226,123 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
     final current = categories[_selectedIdx];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: NammaColors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFDCFCE7), Color(0xFFE0F2FE)],
+            ),
+          ),
+        ),
         title: Text(
-          isTa ? 'அனைத்து பிரிவுகள் (Explore)' : 'Explore All Screens',
+          isTa ? 'அனைத்து பிரிவுகள் (Explore)' : 'Explore Services',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF0F2419),
+            color: NammaColors.textDark,
           ),
         ),
       ),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Meesho-Style Left Vertical Rail (width: 100)
-          Container(
-            width: 100,
-            color: const Color(0xFFF1F5F9),
-            child: ListView.builder(
-              padding: const EdgeInsets.only(bottom: 90),
-              itemCount: categories.length,
-              itemBuilder: (context, idx) {
-                final item = categories[idx];
-                final isSelected = idx == _selectedIdx;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedIdx = idx),
-                  child: Container(
-                    color: isSelected ? Colors.white : Colors.transparent,
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 6),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 4,
-                          height: 34,
-                          decoration: BoxDecoration(
+      body: ScreenBackground(
+        asset: 'assets/backgrounds/14_explore.png',
+        useSafeArea: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Horizontal Scrollable Category Row at Top
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.90),
+                border: const Border(
+                  bottom: BorderSide(color: NammaColors.hairline),
+                ),
+              ),
+              child: SizedBox(
+                height: 44,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  itemCount: categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, idx) {
+                    final item = categories[idx];
+                    final isSelected = idx == _selectedIdx;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedIdx = idx),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: isSelected
+                              ? const LinearGradient(
+                                  colors: [
+                                    NammaColors.primaryGreen,
+                                    NammaColors.deepEmerald,
+                                  ],
+                                )
+                              : null,
+                          color: isSelected ? null : NammaColors.canvas,
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF16A34A)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(99),
+                                ? NammaColors.primaryGreen
+                                : NammaColors.hairline,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: item['bg'] as Color,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  item['icon'] as IconData,
-                                  color: item['color'] as Color,
-                                  size: 20,
-                                ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              item['icon'] as IconData,
+                              size: 18,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (item['color'] as Color),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              item['label'] as String,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected
+                                    ? Colors.white
+                                    : NammaColors.textDark,
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                item['label'] as String,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
-                                  color: isSelected
-                                      ? const Color(0xFF15803D)
-                                      : const Color(0xFF475569),
-                                  height: 1.15,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
 
-          // Right-Side Dynamic Detail Panel (Expanded)
-          Expanded(
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 95),
+            // Selected Module Detail View Below
+            Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: current['bg'] as Color,
-                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Colors.white, current['bg'] as Color],
+                        ),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: NammaColors.hairline),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,6 +353,7 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: NammaColors.hairline),
                             ),
                             child: Icon(
                               current['icon'] as IconData,
@@ -351,89 +367,87 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F2419),
+                              color: NammaColors.textDark,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             current['desc'] as String,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
-                              color: const Color(0xFF334155),
+                              fontSize: 13,
+                              color: NammaColors.textMuted,
                               height: 1.45,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    Text(
-                      isTa ? 'முக்கிய சிறப்பம்சங்கள்' : 'Key Features',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F2419),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ...(current['highlights'] as List<String>).map(
-                      (h) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 11),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.check_circle_rounded,
-                                color: Color(0xFF16A34A), size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                h,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0F2419),
-                                ),
+                    const SizedBox(height: 14),
+                    SectionCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            isTa ? 'முக்கிய சிறப்பம்சங்கள்' : 'Key Features',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: NammaColors.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ...(current['highlights'] as List<String>).map(
+                            (h) => Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: NammaColors.canvas,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: NammaColors.hairline),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: NammaColors.primaryGreen,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      h,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: NammaColors.textDark,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    ElevatedButton(
-                      onPressed: () =>
-                          widget.onOpenScreen(current['key'] as String),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF16A34A),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        isTa
-                            ? 'முழுத் திரையில் திற →'
-                            : 'Open Full Screen →',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+                          ),
+                          const SizedBox(height: 10),
+                          PrimaryButton(
+                            label: isTa
+                                ? 'முழுத் திரையில் திற →'
+                                : 'Open Full Screen →',
+                            onPressed: () =>
+                                widget.onOpenScreen(current['key'] as String),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
