@@ -69,7 +69,38 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
     });
   }
 
+  String _friendlyOtpError(Object err) {
+    final isTa = widget.language == 'ta';
+    if (err is ApiException) {
+      if (err.statusCode == 404) {
+        return isTa
+            ? 'OTP சேவை சேவையகத்தில் இன்னும் கிடைக்கவில்லை (404).'
+            : 'OTP service endpoint not found on server (404).';
+      }
+      if (err.statusCode == 503 || err.message.contains('SMTP')) {
+        return isTa
+            ? 'மின்னஞ்சல் OTP சேவை (SMTP) இன்னும் கட்டமைக்கப்படவில்லை.'
+            : 'Email OTP delivery (SMTP) is not configured on the server.';
+      }
+      if (err.statusCode == 429) {
+        return isTa
+            ? 'சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.'
+            : err.message;
+      }
+      if (err.statusCode >= 500) {
+        return isTa
+            ? 'சேவையகப் பிழை (${err.statusCode}). பின்னர் முயற்சிக்கவும்.'
+            : 'Server error (${err.statusCode}). Please try again later.';
+      }
+      return err.message;
+    }
+    return isTa
+        ? 'இணைய இணைப்புப் பிழை. உங்கள் நெட்வொர்க்கைச் சரிபார்க்கவும்.'
+        : 'Network error. Please check your internet connection.';
+  }
+
   Future<void> _handleSendOtp() async {
+    if (_loading) return;
     final email = _emailCtrl.text.trim();
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +138,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$e'),
+          content: Text(_friendlyOtpError(e)),
           backgroundColor: const Color(0xFFDC2626),
         ),
       );
@@ -117,6 +148,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
   }
 
   Future<void> _handleVerifyOtp() async {
+    if (_loading) return;
     final email = _emailCtrl.text.trim();
     final otp = _otpControllers.map((c) => c.text.trim()).join();
     if (otp.length != 6) {
@@ -148,7 +180,7 @@ class _NammaOnboardingScreenState extends State<NammaOnboardingScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('$e'),
+          content: Text(_friendlyOtpError(e)),
           backgroundColor: const Color(0xFFDC2626),
         ),
       );

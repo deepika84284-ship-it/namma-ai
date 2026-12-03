@@ -33,12 +33,37 @@ class ZenithApiService {
       };
 
   Map<String, dynamic> _handleResponse(http.Response res) {
-    final decoded = res.body.isNotEmpty ? jsonDecode(res.body) : {};
+    dynamic decoded = {};
+    if (res.body.isNotEmpty) {
+      try {
+        decoded = jsonDecode(res.body);
+      } catch (_) {
+        decoded = {'detail': res.body};
+      }
+    }
     if (res.statusCode >= 400) {
-      final detail = decoded is Map && decoded['detail'] != null
+      final rawDetail = decoded is Map && decoded['detail'] != null
           ? decoded['detail'].toString()
-          : 'Request failed (${res.statusCode})';
-      throw ApiException(res.statusCode, detail);
+          : '';
+      String message;
+      if (res.statusCode == 404) {
+        message = rawDetail.isNotEmpty && rawDetail != 'Not Found'
+            ? rawDetail
+            : 'Requested service endpoint is unavailable (404).';
+      } else if (res.statusCode == 503) {
+        message = rawDetail.isNotEmpty
+            ? rawDetail
+            : 'Service temporarily unavailable (503).';
+      } else if (res.statusCode >= 500) {
+        message = rawDetail.isNotEmpty
+            ? rawDetail
+            : 'Server error (${res.statusCode}). Please try again.';
+      } else {
+        message = rawDetail.isNotEmpty
+            ? rawDetail
+            : 'Request failed (${res.statusCode})';
+      }
+      throw ApiException(res.statusCode, message);
     }
     return decoded as Map<String, dynamic>;
   }
