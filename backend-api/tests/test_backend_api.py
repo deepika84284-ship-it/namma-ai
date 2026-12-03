@@ -58,8 +58,13 @@ def test_auth_register_login_and_otp_validation():
     assert login.json()["access_token"]
 
     # Without SMTP configured, /otp/send must return 503 (never fake-succeed)
-    otp_send = client.post("/api/auth/otp/send", json={"email": "deepika_test@namma.ai"})
-    assert otp_send.status_code == 503
+    prev_pass = os.environ.get("SMTP_PASS", "")
+    os.environ["SMTP_PASS"] = ""
+    try:
+        otp_send = client.post("/api/auth/otp/send", json={"email": "deepika_test@namma.ai"})
+        assert otp_send.status_code == 503
+    finally:
+        os.environ["SMTP_PASS"] = prev_pass
 
     otp_verify = client.post(
         "/api/auth/otp/verify",
@@ -87,6 +92,10 @@ def test_saved_crud_and_analytics():
     analytics = client.get("/api/analytics")
     assert analytics.status_code == 200
     assert "metrics" in analytics.json()
+
+    # Empty voice transcript must fail validation (422)
+    voice_bad = client.post("/api/voice/query", json={"transcript": "", "language": "ta"})
+    assert voice_bad.status_code == 422
 
 
 if __name__ == "__main__":

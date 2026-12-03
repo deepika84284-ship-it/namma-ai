@@ -50,8 +50,14 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
 
   Future<void> _initTts() async {
     try {
+      await _tts.awaitSpeakCompletion(true);
+      await _tts.setVolume(1.0);
+      await _tts.setSpeechRate(0.48);
       await _tts.setLanguage(widget.language == 'ta' ? 'ta-IN' : 'en-IN');
       _tts.setCompletionHandler(() {
+        if (mounted) setState(() => _speakingIndex = null);
+      });
+      _tts.setErrorHandler((_) {
         if (mounted) setState(() => _speakingIndex = null);
       });
     } catch (_) {}
@@ -117,8 +123,23 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
       return;
     }
     setState(() => _speakingIndex = index);
-    await _tts.setLanguage(widget.language == 'ta' ? 'ta-IN' : 'en-IN');
-    await _tts.speak(text);
+    try {
+      final targetLocale = widget.language == 'ta' ? 'ta-IN' : 'en-IN';
+      dynamic avail = await _tts.isLanguageAvailable(targetLocale);
+      if (avail == true || avail == 1) {
+        await _tts.setLanguage(targetLocale);
+      } else {
+        await _tts.setLanguage('en-US');
+      }
+      await _tts.speak(text);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _speakingIndex = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Audio playback unavailable: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _sendMessage(String text) async {

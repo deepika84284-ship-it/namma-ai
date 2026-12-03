@@ -20,6 +20,7 @@ async def voice_query(
             prompt=payload.transcript,
             language=payload.language,
             system_role="general",
+            response_length=payload.response_length or "simple",
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
