@@ -29,7 +29,12 @@ async def _ask_gemini(
     image_bytes: Optional[bytes] = None,
     image_mime: Optional[str] = None,
 ) -> str:
-    model = _clean_env("AI_MODEL_NAME", "gemini-flash-lite-latest") or "gemini-flash-lite-latest"
+    configured_model = _clean_env("AI_MODEL_NAME", "gemini-flash-lite-latest") or "gemini-flash-lite-latest"
+    candidate_models = []
+    for m in (configured_model, "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash"):
+        if m and m not in candidate_models:
+            candidate_models.append(m)
+
     parts = [{"text": full_prompt}]
     if image_bytes and image_mime:
         parts.append(
@@ -41,24 +46,40 @@ async def _ask_gemini(
             }
         )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     headers = {
         "Content-Type": "application/json",
         "X-goog-api-key": api_key,
     }
-    async with httpx.AsyncClient(timeout=35.0) as client:
-        resp = await client.post(url, headers=headers, json={"contents": [{"parts": parts}]})
-        if resp.status_code >= 400:
-            raise RuntimeError(f"Gemini error ({resp.status_code}): {resp.text[:300]}")
-        data = resp.json()
-        candidates = data.get("candidates") or []
-        if not candidates:
-            raise RuntimeError("Gemini returned no candidates.")
-        text_parts = candidates[0].get("content", {}).get("parts", [])
-        answer = "".join(p.get("text", "") for p in text_parts).strip()
-        if not answer:
-            raise RuntimeError("Gemini returned an empty response.")
-        return answer
+
+    last_err: Optional[str] = None
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        for model in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            try:
+                resp = await client.post(url, headers=headers, json={"contents": [{"parts": parts}]})
+            except httpx.TimeoutException:
+                last_err = f"Gemini timeout on model {model}"
+                continue
+
+            if resp.status_code in (404, 429, 503):
+                last_err = f"Gemini error ({resp.status_code}) on {model}: {resp.text[:200]}"
+                continue
+            if resp.status_code >= 400:
+                raise RuntimeError(f"Gemini error ({resp.status_code}): {resp.text[:300]}")
+
+            data = resp.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                last_err = f"Gemini returned no candidates for {model}."
+                continue
+            text_parts = candidates[0].get("content", {}).get("parts", [])
+            answer = "".join(p.get("text", "") for p in text_parts).strip()
+            if not answer:
+                last_err = f"Gemini returned an empty response for {model}."
+                continue
+            return answer
+
+    raise RuntimeError(last_err or "All Gemini models failed.")
 
 
 async def _ask_groq(
