@@ -20,20 +20,43 @@ class NammaColors {
 
 class NammaTheme {
   static ThemeData light() {
+    const scheme = ColorScheme.light(
+      primary: NammaColors.primaryGreen,
+      onPrimary: NammaColors.pureWhite,
+      primaryContainer: NammaColors.lightGreen,
+      onPrimaryContainer: NammaColors.deepEmerald,
+      secondary: NammaColors.deepEmerald,
+      onSecondary: NammaColors.pureWhite,
+      secondaryContainer: Color(0xFFDCFCE7),
+      onSecondaryContainer: NammaColors.darkGreen,
+      tertiary: NammaColors.leafGreen,
+      onTertiary: NammaColors.pureWhite,
+      surface: NammaColors.pureWhite,
+      onSurface: NammaColors.textDark,
+      surfaceContainerHighest: NammaColors.canvas,
+      outline: NammaColors.hairline,
+      error: NammaColors.errorRed,
+      onError: NammaColors.pureWhite,
+    );
+
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: NammaColors.canvas,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: NammaColors.primaryGreen,
-        primary: NammaColors.primaryGreen,
-        secondary: NammaColors.deepEmerald,
-        surface: NammaColors.pureWhite,
-      ),
+      colorScheme: scheme,
       appBarTheme: const AppBarTheme(
         backgroundColor: NammaColors.pureWhite,
         foregroundColor: NammaColors.textDark,
         elevation: 0,
         scrolledUnderElevation: 0,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: NammaColors.primaryGreen,
+          foregroundColor: NammaColors.pureWhite,
+        ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: NammaColors.primaryGreen,
       ),
       cardTheme: CardThemeData(
         color: NammaColors.pureWhite,

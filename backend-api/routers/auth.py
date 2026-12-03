@@ -11,7 +11,13 @@ from pydantic import BaseModel
 
 from database import get_conn
 from schemas import GoogleAuthRequest, LoginRequest, RegisterRequest
-from utils.security import create_access_token, hash_password, is_firebase_configured, verify_password
+from utils.security import (
+    create_access_token,
+    hash_password,
+    is_firebase_configured,
+    verify_firebase_id_token,
+    verify_password,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -140,33 +146,58 @@ def login(payload: LoginRequest):
 
 @router.post("/google")
 def google_or_guest_login(payload: GoogleAuthRequest):
-    if payload.provider == "firebase" and not is_firebase_configured():
+    if payload.provider in ("firebase", "google"):
+        if not payload.id_token:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Firebase Google Sign-In requires a valid id_token.",
+            )
+        claims = verify_firebase_id_token(payload.id_token)
+        firebase_uid = str(claims.get("sub", ""))
+        verified_email = str(claims.get("email") or "").strip().lower()
+        identity = verified_email or f"{firebase_uid}@firebase.namma.local"
+        display_name = (
+            payload.name
+            or claims.get("name")
+            or (verified_email.split("@")[0] if verified_email else "Farmer")
+        )
+    else:
         raise HTTPException(
-            status_code=503,
-            detail="Firebase Admin credentials (firebase-admin.json) are not configured on the server.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported auth provider. Use Firebase Google Sign-In or Email OTP.",
         )
 
-    identity = f"{payload.provider}@namma.local"
     conn = get_conn()
-    user = conn.execute("SELECT * FROM users WHERE email_or_phone = ?", (identity,)).fetchone()
+    user = conn.execute(
+        "SELECT * FROM users WHERE firebase_uid = ? OR email_or_phone = ? LIMIT 1",
+        (firebase_uid, identity),
+    ).fetchone()
     now = datetime.now(timezone.utc).isoformat()
     if not user:
         cur = conn.cursor()
         cur.execute(
             """
-            INSERT INTO users (name, email_or_phone, village, language, auth_provider, created_at)
-            VALUES (?, ?, ?, 'ta', ?, ?)
+            INSERT INTO users (name, email_or_phone, village, language, auth_provider, firebase_uid, created_at)
+            VALUES (?, ?, ?, 'ta', 'firebase_google', ?, ?)
             """,
             (
-                payload.name or "Muthuvel",
+                display_name,
                 identity,
                 payload.village or "Thanjavur",
-                payload.provider,
+                firebase_uid,
                 now,
             ),
         )
         conn.commit()
         user = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
+    else:
+        if not user["firebase_uid"]:
+            conn.execute(
+                "UPDATE users SET firebase_uid = ?, name = COALESCE(NULLIF(?, ''), name) WHERE id = ?",
+                (firebase_uid, display_name, user["id"]),
+            )
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
     conn.close()
 
     token = create_access_token(user["id"], user["email_or_phone"])

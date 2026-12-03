@@ -162,34 +162,33 @@ class _NammaChatScreenState extends State<NammaChatScreen> {
     List<String> bullets = [];
     String sources = 'Govt. Agri Portal';
 
-    if (widget.isOnline) {
-      try {
-        final res = await widget.api.askNammaAi(
-          queryText: clean,
-          language: widget.language,
-          responseLength: 'simple',
-        );
-        replyText = res['response_text'] ?? res['reply'] ?? '';
-        if (res['sources'] is List && (res['sources'] as List).isNotEmpty) {
-          sources = (res['sources'] as List).join(', ');
-        }
-        // Extract bullet points if response contains lines starting with - or *
-        final lines = replyText.split('\n');
-        for (var line in lines) {
-          final trimmed = line.trim();
-          if (trimmed.startsWith('•') || trimmed.startsWith('-') || trimmed.startsWith('*')) {
-            bullets.add(trimmed.replaceFirst(RegExp(r'^[•\-\*]\s*'), ''));
-          }
-        }
-      } catch (e) {
-        replyText = widget.language == 'ta'
-            ? 'மன்னிக்கவும், AI சேவையை இணைக்க முடியவில்லை.'
-            : 'Sorry, could not connect to AI service.';
+    try {
+      final res = await widget.api.askNammaAi(
+        queryText: clean,
+        language: widget.language,
+        responseLength: 'simple',
+      );
+      replyText = (res['response_text'] ?? res['reply'] ?? '').toString();
+      if (res['sources'] is List && (res['sources'] as List).isNotEmpty) {
+        sources = (res['sources'] as List).join(', ');
       }
-    } else {
-      replyText = widget.language == 'ta'
-          ? 'ஆஃப்லைன் முறை: நெல் பயிர் மற்றும் அரசு திட்டங்கள் பற்றிய சேமிக்கப்பட்ட தகவல்கள் கிடைக்கின்றன.'
-          : 'Offline Mode: Saved crop guidance and welfare schemes are available.';
+      final lines = replyText.split('\n');
+      for (var line in lines) {
+        final trimmed = line.trim();
+        if (trimmed.startsWith('•') || trimmed.startsWith('-') || trimmed.startsWith('*')) {
+          bullets.add(trimmed.replaceFirst(RegExp(r'^[•\-\*]\s*'), ''));
+        }
+      }
+    } catch (e) {
+      if (e is ApiException && e.statusCode == 503) {
+        replyText = widget.language == 'ta'
+            ? 'மன்னிக்கவும், AI சேவையக விசை (Gemini/Groq) தற்போது செயல்படவில்லை (503).'
+            : 'AI service unavailable (503): ${e.message}';
+      } else {
+        replyText = widget.language == 'ta'
+            ? 'இணையம் அல்லது AI சேவையை இணைக்க முடியவில்லை ($e).'
+            : 'Could not reach AI service ($e).';
+      }
     }
 
     if (mounted) {

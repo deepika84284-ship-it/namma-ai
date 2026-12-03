@@ -208,8 +208,8 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
             _buildOfflineItem(
               title: isTa ? 'அரசு திட்டங்கள்' : 'Schemes',
               icon: Icons.account_balance_rounded,
-              iconColor: const Color(0xFF5E35B1),
-              iconBg: const Color(0xFFEDE7F6),
+              iconColor: const Color(0xFF0F766E),
+              iconBg: const Color(0xFFCCFBF1),
               onTap: widget.onOpenSchemes,
             ),
             const SizedBox(height: 10),
@@ -218,8 +218,8 @@ class _NammaOfflineScreenState extends State<NammaOfflineScreen> {
             _buildOfflineItem(
               title: isTa ? 'சுகாதார குறிப்புகள்' : 'Health Tips',
               icon: Icons.favorite_rounded,
-              iconColor: const Color(0xFFE53935),
-              iconBg: const Color(0xFFFFEBEE),
+              iconColor: const Color(0xFF15803D),
+              iconBg: const Color(0xFFDCFCE7),
               onTap: _showOfflineDataSheet,
             ),
 

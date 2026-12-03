@@ -98,12 +98,12 @@ class _NammaSavedScreenState extends State<NammaSavedScreen> {
       Color iconBg = const Color(0xFFE8F5E9);
       if (cat == 'Schemes') {
         icon = Icons.account_balance_rounded;
-        iconColor = const Color(0xFF5E35B1);
-        iconBg = const Color(0xFFEDE7F6);
+        iconColor = const Color(0xFF0F766E);
+        iconBg = const Color(0xFFCCFBF1);
       } else if (cat == 'Health') {
         icon = Icons.favorite_rounded;
-        iconColor = const Color(0xFFE53935);
-        iconBg = const Color(0xFFFFEBEE);
+        iconColor = const Color(0xFF15803D);
+        iconBg = const Color(0xFFDCFCE7);
       }
       return {
         ...raw,

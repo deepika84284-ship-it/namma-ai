@@ -270,9 +270,11 @@ class _NammaAiAppState extends State<NammaAiApp> {
       avatarUrl: fbUser?.photoURL,
     );
     await NammaFcmService.saveTokenToSupabase();
+    final idToken = await NammaAuthService.getIdToken();
     try {
       await _api.nammaGoogleSignIn(
         provider: provider,
+        idToken: idToken,
         name: resolvedName,
         village: village,
       );

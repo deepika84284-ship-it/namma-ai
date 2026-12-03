@@ -110,11 +110,13 @@ class ZenithApiService {
   // /api/auth
   Future<Map<String, dynamic>> nammaGoogleSignIn({
     String provider = 'google',
+    String? idToken,
     String? name,
     String? village,
   }) async {
     final res = await _post('/api/auth/google', {
       'provider': provider,
+      if (idToken != null && idToken.isNotEmpty) 'id_token': idToken,
       if (name != null && name.isNotEmpty) 'name': name,
       if (village != null && village.isNotEmpty) 'village': village,
     });
@@ -212,6 +214,8 @@ class ZenithApiService {
     required String cropName,
     required String symptom,
     String language = 'ta',
+    List<int>? imageBytes,
+    String? fileName,
   }) async {
     final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/agriculture/diagnose'));
     if (_accessToken != null) {
@@ -220,7 +224,16 @@ class ZenithApiService {
     req.fields['crop_name'] = cropName;
     req.fields['symptom'] = symptom;
     req.fields['language'] = language;
-    final streamed = await req.send().timeout(const Duration(seconds: 20));
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      req.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          imageBytes,
+          filename: fileName ?? 'plant_leaf.jpg',
+        ),
+      );
+    }
+    final streamed = await req.send().timeout(const Duration(seconds: 30));
     final res = await http.Response.fromStream(streamed);
     return _handleResponse(res);
   }

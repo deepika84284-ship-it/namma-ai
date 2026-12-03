@@ -436,9 +436,9 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: (_listening
-                                        ? const Color(0xFFDC2626)
+                                        ? const Color(0xFF15803D)
                                         : const Color(0xFF16834A))
-                                    .withValues(alpha: 0.08),
+                                    .withValues(alpha: _listening ? 0.14 : 0.08),
                               ),
                             ),
                             Container(
@@ -447,9 +447,9 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: (_listening
-                                        ? const Color(0xFFDC2626)
+                                        ? const Color(0xFF15803D)
                                         : const Color(0xFF16834A))
-                                    .withValues(alpha: 0.16),
+                                    .withValues(alpha: _listening ? 0.24 : 0.16),
                               ),
                             ),
                             Container(
@@ -460,8 +460,8 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                                 gradient: RadialGradient(
                                   colors: _listening
                                       ? const [
-                                          Color(0xFFEF4444),
-                                          Color(0xFFDC2626),
+                                          Color(0xFF16A34A),
+                                          Color(0xFF0F5132),
                                         ]
                                       : const [
                                           Color(0xFF22C55E),
@@ -470,9 +470,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: (_listening
-                                            ? const Color(0xFFDC2626)
-                                            : const Color(0xFF16834A))
+                                    color: const Color(0xFF16834A)
                                         .withValues(alpha: 0.45),
                                     blurRadius: 24,
                                     offset: const Offset(0, 8),
@@ -556,12 +554,12 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                             horizontal: 20, vertical: 10),
                         decoration: BoxDecoration(
                           color: _listening
-                              ? const Color(0xFFFEE2E2)
+                              ? const Color(0xFFDCFCE7)
                               : const Color(0xFFE8F5E9),
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(
                             color: _listening
-                                ? const Color(0xFFFCA5A5)
+                                ? const Color(0xFF16834A)
                                 : const Color(0xFFC8E6C9),
                             width: 1.2,
                           ),
@@ -573,9 +571,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                               _listening
                                   ? Icons.graphic_eq_rounded
                                   : Icons.mic_none_rounded,
-                              color: _listening
-                                  ? const Color(0xFFDC2626)
-                                  : const Color(0xFF16834A),
+                              color: const Color(0xFF16834A),
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -590,9 +586,7 @@ class NammaVoiceScreenState extends State<NammaVoiceScreen>
                               style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
-                                color: _listening
-                                    ? const Color(0xFFDC2626)
-                                    : const Color(0xFF16834A),
+                                color: const Color(0xFF16834A),
                               ),
                             ),
                           ],

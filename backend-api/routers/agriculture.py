@@ -51,26 +51,63 @@ def get_agriculture():
     }
 
 
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
+
+
 @router.post("/diagnose")
 async def diagnose_crop(
-    crop_name: str = Form(...),
-    symptom: str = Form(...),
+    crop_name: str = Form("Plant / Crop"),
+    symptom: str = Form("Inspect leaf photo for plant diseases or nutrient issues."),
     language: str = Form("ta"),
     image: Optional[UploadFile] = File(None),
 ):
-    img_bytes = await image.read() if image else None
-    img_mime = image.content_type if image else None
-    prompt = f"Crop: {crop_name}. Observed symptom: {symptom}. Identify possible disease/pest and safe treatment."
+    img_bytes = None
+    img_mime = None
+    if image is not None:
+        img_bytes = await image.read()
+        if not img_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
+        if len(img_bytes) > MAX_IMAGE_BYTES:
+            raise HTTPException(
+                status_code=400,
+                detail="Image exceeds 5 MB size limit. Please capture or upload a smaller photo.",
+            )
+        img_mime = (image.content_type or "image/jpeg").lower().split(";")[0].strip()
+        if img_mime == "image/jpg":
+            img_mime = "image/jpeg"
+        if img_mime not in ALLOWED_IMAGE_TYPES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported image format ({img_mime}). Use JPG, PNG, or WEBP.",
+            )
+
+    prompt = (
+        f"Crop / Plant: {crop_name}. Notes/Symptoms: {symptom}.\n"
+        "Analyze carefully and structure your response clearly with these sections:\n"
+        "1. Crop or Plant Name\n"
+        "2. Possible Disease / Condition (if the photo is blurry or inconclusive, explicitly say so — do not guess with fake certainty)\n"
+        "3. Visible Symptoms\n"
+        "4. Possible Causes\n"
+        "5. Suggested Safe Treatment\n"
+        "6. Prevention Methods\n"
+        "7. When to consult an Agricultural Officer / KVK specialist."
+    )
 
     try:
         diagnosis = await ask_ai_model(
             prompt=prompt,
             language=language,
             system_role="agriculture",
+            response_length="detailed",
             image_bytes=img_bytes,
             image_mime=img_mime,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
 
-    return {"crop_name": crop_name, "diagnosis": diagnosis}
+    return {
+        "crop_name": crop_name,
+        "image_received": img_bytes is not None,
+        "diagnosis": diagnosis,
+    }

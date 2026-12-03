@@ -34,7 +34,7 @@ class NammaHelplinesScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _buildCard('1551', isTa ? 'கிசான் உழவர் உதவி மையம்' : 'Kisan Farmer Call Centre', Icons.eco_rounded, Colors.green),
           const SizedBox(height: 12),
-          _buildCard('181', isTa ? 'மகளிர் உதவி எண்' : 'Women Helpline TN', Icons.female_rounded, Colors.purple),
+          _buildCard('181', isTa ? 'மகளிர் உதவி எண்' : 'Women Helpline TN', Icons.female_rounded, const Color(0xFF0F766E)),
           const SizedBox(height: 12),
           _buildCard('104', isTa ? '24x7 மருத்துவ ஆலோசனை' : 'Medical Advice Helpline', Icons.health_and_safety_rounded, Colors.blue),
         ],

@@ -97,6 +97,23 @@ def test_saved_crud_and_analytics():
     voice_bad = client.post("/api/voice/query", json={"transcript": "", "language": "ta"})
     assert voice_bad.status_code == 422
 
+    # Google/Firebase login must reject missing or forged id_token (401, never bypass)
+    google_no_tok = client.post("/api/auth/google", json={"provider": "google"})
+    assert google_no_tok.status_code == 401
+    google_bad_tok = client.post(
+        "/api/auth/google",
+        json={"provider": "google", "id_token": "forged.jwt.token"},
+    )
+    assert google_bad_tok.status_code == 401
+
+    # Agriculture image upload must reject non-image files (400)
+    diag_bad = client.post(
+        "/api/agriculture/diagnose",
+        data={"crop_name": "Paddy", "symptom": "spots", "language": "ta"},
+        files={"image": ("notes.txt", b"not-an-image", "text/plain")},
+    )
+    assert diag_bad.status_code == 400
+
 
 if __name__ == "__main__":
     test_health_and_public_endpoints()

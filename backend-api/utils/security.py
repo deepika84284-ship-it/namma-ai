@@ -77,4 +77,38 @@ def get_optional_user_id(
 
 
 def is_firebase_configured() -> bool:
-    return Path(FIREBASE_CREDS_PATH).is_file()
+    return Path(FIREBASE_CREDS_PATH).is_file() or bool(
+        os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    )
+
+
+def verify_firebase_id_token(id_token: str) -> dict:
+    """
+    Verifies a Firebase ID JWT cryptographically against Google's official
+    Firebase X.509 certificates (securetoken@system.gserviceaccount.com).
+    Raises HTTPException(401) if invalid or expired.
+    """
+    if not id_token or not id_token.strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Firebase ID token is required.",
+        )
+
+    project_id = os.getenv("FIREBASE_PROJECT_ID", "namma-ai-4cb70").strip() or "namma-ai-4cb70"
+    try:
+        from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token as google_id_token
+
+        claims = google_id_token.verify_firebase_token(
+            id_token.strip(),
+            google_requests.Request(),
+            audience=project_id,
+        )
+        if not claims or not claims.get("sub"):
+            raise ValueError("Missing Firebase subject claim.")
+        return claims
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Invalid or expired Firebase ID token: {exc}",
+        )

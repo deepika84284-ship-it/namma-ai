@@ -85,8 +85,8 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
         'key': 'schemes',
         'label': isTa ? 'அரசு திட்டம்' : 'Gov Schemes',
         'icon': Icons.account_balance_rounded,
-        'color': const Color(0xFF4338CA),
-        'bg': const Color(0xFFE0E7FF),
+        'color': const Color(0xFF0F766E),
+        'bg': const Color(0xFFCCFBF1),
         'title': isTa ? 'அரசு நலத்திட்டங்கள்' : 'Government Schemes',
         'desc': isTa
             ? 'PM கisan சம்மான் நிதி (₹6,000/ஆண்டு), ஆயுஷ்மான் பாரத், டிஜிட்டல் இந்தியா திட்ட விவரங்கள்.'
@@ -99,8 +99,8 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
         'key': 'health',
         'label': isTa ? 'சுகாதாரம்' : 'Healthcare',
         'icon': Icons.favorite_rounded,
-        'color': const Color(0xFFEF4444),
-        'bg': const Color(0xFFFEE2E2),
+        'color': const Color(0xFF15803D),
+        'bg': const Color(0xFFDCFCE7),
         'title': isTa ? 'கிராம சுகாதார வழிகாட்டி' : 'Rural Healthcare Guide',
         'desc': isTa
             ? 'தினசரி ஆரோக்கிய குறிப்புகள், சளி-காய்ச்சல் பராமரிப்பு மற்றும் 108 அவசர ஆம்புலன்ஸ் உதவி.'
@@ -155,8 +155,8 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
         'key': 'nearby',
         'label': isTa ? 'அருகில்' : 'Nearby Map',
         'icon': Icons.location_on_rounded,
-        'color': const Color(0xFFDC2626),
-        'bg': const Color(0xFFFEE2E2),
+        'color': const Color(0xFF0F766E),
+        'bg': const Color(0xFFCCFBF1),
         'title': isTa ? 'அருகிலுள்ள சேவைகள்' : 'Nearby Services Map',
         'desc': isTa
             ? 'உங்கள் அருகிலுள்ள வேளாண் கடை (1.2 km), சுகாதார நிலையம் (2.4 km), ரேஷன் கடை (3.1 km).'
@@ -169,8 +169,8 @@ class _NammaExploreScreenState extends State<NammaExploreScreen> {
         'key': 'saved',
         'label': isTa ? 'சேமித்தவை' : 'Saved Info',
         'icon': Icons.bookmark_rounded,
-        'color': const Color(0xFF4338CA),
-        'bg': const Color(0xFFE0E7FF),
+        'color': const Color(0xFF15803D),
+        'bg': const Color(0xFFDCFCE7),
         'title': isTa ? 'சேமிக்கப்பட்ட தகவல்கள்' : 'Saved Information',
         'desc': isTa
             ? 'விவசாயம், அரசு திட்டங்கள் மற்றும் சுகாதாரப் பிரிவுகளின் கீழ் நீங்கள் சேமித்த குறிப்புகள்.'
