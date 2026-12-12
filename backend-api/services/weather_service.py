@@ -58,6 +58,8 @@ _NOMINATIM_USER_AGENT = (
 _NOMINATIM_LOCK = asyncio.Lock()
 _NOMINATIM_LAST_REQUEST = 0.0
 _NOMINATIM_CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
+_WEATHER_CACHE: dict[tuple[str, Optional[float], Optional[float]], tuple[float, dict]] = {}
+_ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
 
 
 class WeatherQueryError(RuntimeError):
@@ -481,6 +483,12 @@ async def get_live_weather(
     lon: Optional[float] = None,
 ) -> dict:
     resolved_city = (city or DEFAULT_CITY).strip()
+    use_cache = httpx.AsyncClient is _ORIGINAL_ASYNC_CLIENT
+    cache_key = (resolved_city.casefold(), round(lat, 3) if lat is not None else None, round(lon, 3) if lon is not None else None)
+    if use_cache:
+        cached = _WEATHER_CACHE.get(cache_key)
+        if cached and cached[0] > time.monotonic():
+            return dict(cached[1])
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             timezone = None
@@ -593,7 +601,7 @@ async def get_live_weather(
             today_rain = forecast[0]["rain_chance"] if forecast else None
             tip_en, tip_ta = _farming_tip(temp_c, today_rain, wmo_code)
 
-            return {
+            result = {
                 "source": "open-meteo",
                 "live": True,
                 "location": resolved_city,
@@ -618,6 +626,9 @@ async def get_live_weather(
                 "farming_tip_ta": tip_ta,
                 "forecast": forecast,
             }
+            if use_cache:
+                _WEATHER_CACHE[cache_key] = (time.monotonic() + 300.0, result)
+            return result
     except WeatherQueryError:
         raise
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:

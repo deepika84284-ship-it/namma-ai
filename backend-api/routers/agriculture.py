@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from database import get_conn
 from services.ai_service import ask_ai_model
-from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime
+from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime, optimize_image_for_ai
 
 router = APIRouter(prefix="/api/agriculture", tags=["agriculture"])
 
@@ -83,6 +83,7 @@ async def diagnose_crop(
                 status_code=400,
                 detail=f"Unsupported file format ({img_mime}). Use JPG, PNG, WEBP, or PDF.",
             )
+        img_bytes, img_mime = optimize_image_for_ai(img_bytes, img_mime, max_dim=1024, quality=82)
 
     prompt = (
         f"Crop / Plant: {crop_name}. Notes/Symptoms: {symptom}.\n"

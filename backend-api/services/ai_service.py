@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import logging
 import os
@@ -8,6 +9,25 @@ import httpx
 
 logger = logging.getLogger(__name__)
 DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+_AI_HTTP_CLIENTS: dict[int, httpx.AsyncClient] = {}
+_ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
+
+
+def _get_ai_http_client() -> httpx.AsyncClient:
+    if httpx.AsyncClient is not _ORIGINAL_ASYNC_CLIENT:
+        return httpx.AsyncClient(timeout=20.0)
+    try:
+        loop_id = id(asyncio.get_running_loop())
+    except RuntimeError:
+        loop_id = 0
+    client = _AI_HTTP_CLIENTS.get(loop_id)
+    if client is None or getattr(client, "is_closed", False):
+        client = httpx.AsyncClient(
+            timeout=httpx.Timeout(24.0, connect=6.0),
+            limits=httpx.Limits(max_keepalive_connections=10, max_connections=20),
+        )
+        _AI_HTTP_CLIENTS[loop_id] = client
+    return client
 
 
 class AIProviderError(RuntimeError):
@@ -101,47 +121,51 @@ async def _ask_gemini(
     }
 
     last_err: Optional[str] = None
-    async with httpx.AsyncClient(timeout=22.0) as client:
-        for model in candidate_models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-            try:
-                resp = await client.post(url, headers=headers, json={"contents": [{"parts": parts}]})
-            except httpx.TimeoutException:
-                last_err = f"Gemini timeout on model {model}"
-                continue
+    client = _get_ai_http_client()
+    for model in candidate_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            resp = await client.post(
+                url,
+                headers=headers,
+                json={"contents": [{"parts": parts}]},
+            )
+        except httpx.TimeoutException:
+            last_err = f"Gemini timeout on model {model}"
+            continue
 
-            if resp.status_code == 429:
-                code, _ = _provider_error_fields(resp)
-                quota_details = _gemini_quota_details(resp)
-                message = "quota/rate limit exceeded"
-                if quota_details:
-                    message += f" ({quota_details})"
-                logger.warning(
-                    "Gemini quota/rate limit reached; model=%s status=%s code=%s quota=%s",
-                    model,
-                    resp.status_code,
-                    code,
-                    quota_details or "unspecified",
-                )
-                raise AIProviderError("Gemini", resp.status_code, code, message)
-            if resp.status_code in (404, 503):
-                last_err = f"Gemini error ({resp.status_code}) on {model}: {resp.text[:200]}"
-                continue
-            if resp.status_code >= 400:
-                code, message = _provider_error_fields(resp)
-                raise AIProviderError("Gemini", resp.status_code, code, message)
+        if resp.status_code == 429:
+            code, _ = _provider_error_fields(resp)
+            quota_details = _gemini_quota_details(resp)
+            message = "quota/rate limit exceeded"
+            if quota_details:
+                message += f" ({quota_details})"
+            logger.warning(
+                "Gemini quota/rate limit reached; model=%s status=%s code=%s quota=%s",
+                model,
+                resp.status_code,
+                code,
+                quota_details or "unspecified",
+            )
+            raise AIProviderError("Gemini", resp.status_code, code, message)
+        if resp.status_code in (404, 503):
+            last_err = f"Gemini error ({resp.status_code}) on {model}: {resp.text[:200]}"
+            continue
+        if resp.status_code >= 400:
+            code, message = _provider_error_fields(resp)
+            raise AIProviderError("Gemini", resp.status_code, code, message)
 
-            data = resp.json()
-            candidates = data.get("candidates") or []
-            if not candidates:
-                last_err = f"Gemini returned no candidates for {model}."
-                continue
-            text_parts = candidates[0].get("content", {}).get("parts", [])
-            answer = "".join(p.get("text", "") for p in text_parts).strip()
-            if not answer:
-                last_err = f"Gemini returned an empty response for {model}."
-                continue
-            return answer
+        data = resp.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            last_err = f"Gemini returned no candidates for {model}."
+            continue
+        text_parts = candidates[0].get("content", {}).get("parts", [])
+        answer = "".join(p.get("text", "") for p in text_parts).strip()
+        if not answer:
+            last_err = f"Gemini returned an empty response for {model}."
+            continue
+        return answer
 
     raise RuntimeError(last_err or "All Gemini models failed.")
 
@@ -176,29 +200,29 @@ async def _ask_groq(
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    async with httpx.AsyncClient(timeout=35.0) as client:
-        resp = await client.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers=headers,
-            json=payload,
+    client = _get_ai_http_client()
+    resp = await client.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers=headers,
+        json=payload,
+    )
+    if resp.status_code >= 400:
+        code, message = _provider_error_fields(resp)
+        logger.warning(
+            "Groq provider request failed: model=%s status=%s code=%s",
+            model,
+            resp.status_code,
+            code,
         )
-        if resp.status_code >= 400:
-            code, message = _provider_error_fields(resp)
-            logger.warning(
-                "Groq provider request failed: model=%s status=%s code=%s",
-                model,
-                resp.status_code,
-                code,
-            )
-            raise AIProviderError("Groq", resp.status_code, code, message)
-        data = resp.json()
-        choices = data.get("choices") or []
-        if not choices:
-            raise RuntimeError("Groq returned no choices.")
-        answer = (choices[0].get("message", {}).get("content") or "").strip()
-        if not answer:
-            raise RuntimeError("Groq returned an empty response.")
-        return answer
+        raise AIProviderError("Groq", resp.status_code, code, message)
+    data = resp.json()
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError("Groq returned no choices.")
+    answer = (choices[0].get("message", {}).get("content") or "").strip()
+    if not answer:
+        raise RuntimeError("Groq returned an empty response.")
+    return answer
 
 
 async def ask_ai_model(

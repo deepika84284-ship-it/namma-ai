@@ -236,6 +236,11 @@ def init_db() -> None:
     if "longitude" not in nearby_cols:
         cur.execute("ALTER TABLE nearby_centers ADD COLUMN longitude REAL")
 
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_chat_history_user_id ON chat_history(user_id, id DESC)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_saved_items_user_type ON saved_items(user_id, item_type)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_nearby_district_cat ON nearby_centers(district, category)")
+
     # Seed verified schemes (insert any missing schemes cleanly)
     existing_scheme_titles = {
         r[0] for r in cur.execute("SELECT title FROM schemes").fetchall()

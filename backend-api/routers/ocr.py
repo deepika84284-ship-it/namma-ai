@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from database import get_conn
 from services.ai_service import ask_ai_model
-from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime
+from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime, optimize_image_for_ai
 from utils.security import get_optional_user_id
 
 router = APIRouter(prefix="/api/ocr", tags=["ocr"])
@@ -41,6 +41,7 @@ async def scan_document(
             status_code=400,
             detail=f"Unsupported document format ({mime_type}). Use JPG, PNG, WEBP, or PDF.",
         )
+    content_bytes, mime_type = optimize_image_for_ai(content_bytes, mime_type, max_dim=1440, quality=85)
 
     ocr_prompt = (
         f"You are inspecting this rural document (Type: {doc_type}). "
