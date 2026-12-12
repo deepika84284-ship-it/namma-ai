@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">4. AI Request–Response &amp; Multi-Provider Fallback Workflow</text>
+      <text x="32" y="60" class="subtitle">Intent Detection, Weather Short-Circuit, SQLite RAG Grounding, Gemini Primary Models, and Groq Fallback Pipeline</text>
+
+      
+    <rect x="36" y="102" width="220" height="96" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="146" y="126" text-anchor="middle" class="box-title">User Query / Payload</text>
+    <text x="146" y="146" text-anchor="middle" class="box-sub">POST /api/chat or /api/voice/query</text><text x="146" y="163" text-anchor="middle" class="box-sub">language: ta | en</text><text x="146" y="180" text-anchor="middle" class="box-sub">response_length: short|simple|detailed</text>
+  
+      
+    <rect x="306" y="102" width="240" height="96" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="426" y="126" text-anchor="middle" class="box-title">Weather Intent Gate</text>
+    <text x="426" y="146" text-anchor="middle" class="box-sub">weather_service.is_weather_query()</text><text x="426" y="163" text-anchor="middle" class="box-sub">Extracts 38 TN districts + aliases</text><text x="426" y="180" text-anchor="middle" class="box-sub">Voice weather skips LLM completely</text>
+  
+      
+    <rect x="596" y="102" width="260" height="96" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="726" y="126" text-anchor="middle" class="box-title">In-Memory RAG Grounding (5m TTL)</text>
+    <text x="726" y="146" text-anchor="middle" class="box-sub">_get_rag_rows() queries SQLite:</text><text x="726" y="163" text-anchor="middle" class="box-sub">Matches schemes &amp; crops keywords</text><text x="726" y="180" text-anchor="middle" class="box-sub">Injects verified TNAU &amp; Govt context</text>
+  
+      
+    <rect x="906" y="102" width="258" height="96" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="1035" y="126" text-anchor="middle" class="box-title-white">Role &amp; Language Prompting</text>
+    <text x="1035" y="146" text-anchor="middle" class="box-sub-white">Roles: general, agriculture, health,</text><text x="1035" y="163" text-anchor="middle" class="box-sub-white">schemes, document_ocr</text><text x="1035" y="180" text-anchor="middle" class="box-sub-white">Enforces Tamil/Tanglish or English</text>
+  
+
+      
+    <rect x="36" y="238" width="748" height="300" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="52" y="260" class="zone">AI PROVIDER ORCHESTRATION (services/ai_service.py)</text>
+  
+      
+    <rect x="58" y="282" width="316" height="114" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="216" y="306" text-anchor="middle" class="box-title-white">1. Google Gemini (Primary)</text>
+    <text x="216" y="326" text-anchor="middle" class="box-sub-white">Models: configured → gemini-flash-lite-latest</text><text x="216" y="343" text-anchor="middle" class="box-sub-white">→ gemini-flash-latest → gemini-3.8-flash</text><text x="216" y="360" text-anchor="middle" class="box-sub-white">Supports text, images &amp; PDFs (inline_data)</text>
+  
+      
+    <rect x="442" y="282" width="320" height="114" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="602" y="306" text-anchor="middle" class="box-title">Error &amp; Quota Classifier</text>
+    <text x="602" y="326" text-anchor="middle" class="box-sub">HTTP 429 RESOURCE_EXHAUSTED stops</text><text x="602" y="343" text-anchor="middle" class="box-sub">Gemini retries immediately &amp; triggers Groq</text><text x="602" y="360" text-anchor="middle" class="box-sub">HTTP 404/503/Timeout tries next model</text>
+  
+      
+    <rect x="58" y="430" width="316" height="90" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="216" y="454" text-anchor="middle" class="box-title">2. Groq Cloud (Automatic Fallback)</text>
+    <text x="216" y="474" text-anchor="middle" class="box-sub">Text: openai/gpt-oss-120b</text><text x="216" y="491" text-anchor="middle" class="box-sub">Vision: qwen/qwen3.8-27b (images only)</text><text x="216" y="508" text-anchor="middle" class="box-sub">Skipped for application/pdf uploads</text>
+  
+      
+    <rect x="442" y="430" width="320" height="90" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+    <text x="602" y="454" text-anchor="middle" class="box-title">Failure Handling (HTTP 503)</text>
+    <text x="602" y="474" text-anchor="middle" class="box-sub">If both providers fail, raises RuntimeError</text><text x="602" y="491" text-anchor="middle" class="box-sub">with combined Gemini + Groq error details</text>
+  
+
+      
+    <rect x="820" y="238" width="344" height="300" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="836" y="260" class="zone">POST-PROCESSING &amp; PERSISTENCE</text>
+  
+      
+    <rect x="842" y="282" width="300" height="106" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="992" y="306" text-anchor="middle" class="box-title">Immediate JSON Response</text>
+    <text x="992" y="326" text-anchor="middle" class="box-sub">Returns response_text, sources[],</text><text x="992" y="343" text-anchor="middle" class="box-sub">response_time_ms, tts_locale (ta-IN/en-IN)</text>
+  
+      
+    <rect x="842" y="418" width="300" height="100" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="992" y="442" text-anchor="middle" class="box-title">FastAPI BackgroundTasks</text>
+    <text x="992" y="462" text-anchor="middle" class="box-sub">Asynchronously inserts into chat_history</text><text x="992" y="479" text-anchor="middle" class="box-sub">and analytics tables without blocking UI</text>
+  
+
+      
+    <rect x="36" y="562" width="1128" height="86" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+    <text x="600" y="586" text-anchor="middle" class="box-title">Verified Grounding Sources &amp; Safety Guardrails</text>
+    <text x="600" y="606" text-anchor="middle" class="box-sub">Health queries inject mandatory 108/104 emergency disclaimer and prohibit diagnosis · Weather queries forbid inventing missing rain probability</text><text x="600" y="623" text-anchor="middle" class="box-sub">Connection-pooled httpx.AsyncClient (6s connect / 24s timeout) minimizes cold-start latency on Vercel serverless functions</text>
+  
+
+      
+    <line x1="256" y1="150" x2="306" y2="150" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="546" y1="150" x2="596" y2="150" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="528.7" y="132" width="84.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="571" y="143" text-anchor="middle" class="edge-label">Non-Weather</text>
+  
+      
+    <line x1="856" y1="150" x2="906" y2="150" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <path d="M 1035 198 L 1035 218 L 216 218 L 216 282" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    <rect x="567.8" y="211" width="104.39999999999999" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="620" y="222" text-anchor="middle" class="edge-label">ask_ai_model()</text>
+  
+      
+    <line x1="374" y1="339" x2="442" y2="339" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+    <rect x="378.9" y="313" width="58.199999999999996" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="408" y="324" text-anchor="middle" class="edge-label">429/Err</text>
+  
+      
+    <path d="M 602 396 L 602 412 L 216 412 L 216 430" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+    <rect x="375.6" y="405" width="64.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="408" y="416" text-anchor="middle" class="edge-label">Fallback</text>
+  
+      
+    <path d="M 216 282 L 216 260 L 798 260 L 798 315 L 842 315" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    <rect x="497.8" y="253" width="104.39999999999999" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="550" y="264" text-anchor="middle" class="edge-label">Gemini Success</text>
+  
+      
+    <path d="M 374 475 L 408 475 L 408 532 L 798 532 L 798 355 L 842 355" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    <rect x="590.9" y="525" width="58.199999999999996" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="620" y="536" text-anchor="middle" class="edge-label">Groq OK</text>
+  
+      
+    <line x1="992" y1="388" x2="992" y2="418" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+    </svg>

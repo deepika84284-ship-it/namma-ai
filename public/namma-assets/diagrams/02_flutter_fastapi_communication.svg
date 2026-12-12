@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">2. Flutter-to-FastAPI Communication Pipeline</text>
+      <text x="32" y="60" class="subtitle">Typed HTTP Client (ZenithApiService), Offline Fallback Wrapper (NammaDataService), and FastAPI Router Dispatch</text>
+
+      
+    <rect x="28" y="90" width="340" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="112" class="zone">FLUTTER CLIENT SERVICES</text>
+  
+      
+    <rect x="48" y="130" width="300" height="82" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="198" y="154" text-anchor="middle" class="box-title">UI Screens (19 Stateful Screens)</text>
+    <text x="198" y="174" text-anchor="middle" class="box-sub">User submits query, picks image,</text><text x="198" y="191" text-anchor="middle" class="box-sub">switches Tamil/English, or taps Refresh</text>
+  
+      
+    <rect x="48" y="240" width="300" height="102" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="198" y="264" text-anchor="middle" class="box-title">NammaDataService Wrapper</text>
+    <text x="198" y="284" text-anchor="middle" class="box-sub">Tries live API first via ZenithApiService</text><text x="198" y="301" text-anchor="middle" class="box-sub">On network error: reads cached_kv /</text><text x="198" y="318" text-anchor="middle" class="box-sub">offline_history from LocalDbService</text>
+  
+      
+    <rect x="48" y="370" width="300" height="128" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="198" y="394" text-anchor="middle" class="box-title-white">ZenithApiService (api_service.dart)</text>
+    <text x="198" y="414" text-anchor="middle" class="box-sub-white">Base URL: Vercel HTTPS production</text><text x="198" y="431" text-anchor="middle" class="box-sub-white">Headers: Authorization: Bearer <JWT></text><text x="198" y="448" text-anchor="middle" class="box-sub-white">Timeouts: 15s–30s · Multipart/form-data</text><text x="198" y="465" text-anchor="middle" class="box-sub-white">Maps 404/429/503/5xx to ApiException</text>
+  
+      
+    <rect x="48" y="524" width="300" height="92" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="198" y="548" text-anchor="middle" class="box-title">LocalDbService (sqflite)</text>
+    <text x="198" y="568" text-anchor="middle" class="box-sub">cached_kv JSON cache (schemes, saved)</text><text x="198" y="585" text-anchor="middle" class="box-sub">offline_history queue for /api/offline/sync</text>
+  
+
+      
+    <rect x="420" y="90" width="340" height="550" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="436" y="112" class="zone">HTTPS TRANSPORT &amp; FASTAPI PIPELINE</text>
+  
+      
+    <rect x="440" y="130" width="300" height="86" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="590" y="154" text-anchor="middle" class="box-title-white">CORS &amp; Request Validation</text>
+    <text x="590" y="174" text-anchor="middle" class="box-sub-white">CORSMiddleware (GET,POST,PATCH,DEL)</text><text x="590" y="191" text-anchor="middle" class="box-sub-white">Pydantic v2 Schemas (schemas.py)</text><text x="590" y="208" text-anchor="middle" class="box-sub-white">422 ValidationError on malformed input</text>
+  
+      
+    <rect x="440" y="244" width="300" height="96" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="590" y="268" text-anchor="middle" class="box-title">Bearer Security Dependency</text>
+    <text x="590" y="288" text-anchor="middle" class="box-sub">HTTPBearer(auto_error=False)</text><text x="590" y="305" text-anchor="middle" class="box-sub">get_optional_user_id() verifies HMAC</text><text x="590" y="322" text-anchor="middle" class="box-sub">401 Unauthorized on invalid/expired JWT</text>
+  
+      
+    <rect x="440" y="368" width="300" height="106" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="590" y="392" text-anchor="middle" class="box-title">Domain Router Execution</text>
+    <text x="590" y="412" text-anchor="middle" class="box-sub">16 APIRouter modules under /api/*</text><text x="590" y="429" text-anchor="middle" class="box-sub">Async I/O for AI &amp; Weather (httpx)</text><text x="590" y="446" text-anchor="middle" class="box-sub">Pillow media check (10 MB limit, magic bytes)</text>
+  
+      
+    <rect x="440" y="502" width="300" height="114" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="590" y="526" text-anchor="middle" class="box-title-white">Response &amp; BackgroundTasks</text>
+    <text x="590" y="546" text-anchor="middle" class="box-sub-white">Returns JSON response immediately</text><text x="590" y="563" text-anchor="middle" class="box-sub-white">BackgroundTasks logs chat_history &amp;</text><text x="590" y="580" text-anchor="middle" class="box-sub-white">analytics asynchronously post-response</text>
+  
+
+      
+    <rect x="812" y="90" width="360" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="828" y="112" class="zone">EXACT API CONTRACT GROUPS</text>
+  
+      
+    <rect x="832" y="130" width="320" height="94" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="992" y="154" text-anchor="middle" class="box-title">Auth &amp; Profile (/api/auth, /api/profile)</text>
+    <text x="992" y="174" text-anchor="middle" class="box-sub">POST register, login, google, otp/send, otp/verify</text><text x="992" y="191" text-anchor="middle" class="box-sub">GET/PATCH /api/profile, /language</text>
+  
+      
+    <rect x="832" y="242" width="320" height="94" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="992" y="266" text-anchor="middle" class="box-title">AI, Voice &amp; OCR (/api/chat, /voice, /ocr)</text>
+    <text x="992" y="286" text-anchor="middle" class="box-sub">POST /api/chat, /api/voice/query</text><text x="992" y="303" text-anchor="middle" class="box-sub">POST /api/ocr/scan, /api/ocr/ask (Multipart)</text>
+  
+      
+    <rect x="832" y="354" width="320" height="114" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="992" y="378" text-anchor="middle" class="box-title">Domain Knowledge &amp; Geo</text>
+    <text x="992" y="398" text-anchor="middle" class="box-sub">GET/POST /api/agriculture, /diagnose, /recommend</text><text x="992" y="415" text-anchor="middle" class="box-sub">GET/POST /api/schemes, /health, /weather</text><text x="992" y="432" text-anchor="middle" class="box-sub">GET /api/location/districts, /nearby</text>
+  
+      
+    <rect x="832" y="486" width="320" height="130" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+    <text x="992" y="510" text-anchor="middle" class="box-title">Sync, Saved, History &amp; OTA</text>
+    <text x="992" y="530" text-anchor="middle" class="box-sub">GET/POST/DEL /api/saved, /api/history</text><text x="992" y="547" text-anchor="middle" class="box-sub">GET/PATCH/POST /api/notifications, /analytics</text><text x="992" y="564" text-anchor="middle" class="box-sub">POST /api/offline/sync · GET/POST /api/app/*</text>
+  
+
+      
+    <line x1="198" y1="212" x2="198" y2="240" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="198" y1="342" x2="198" y2="370" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <path d="M 348 300 L 382 300 L 382 570 L 348 570" fill="none" stroke="#D97706" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+    <rect x="349.6" y="424" width="64.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="382" y="435" text-anchor="middle" class="edge-label">Fallback</text>
+  
+      
+    <line x1="348" y1="420" x2="440" y2="173" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="315.4" y="278.5" width="157.2" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="394" y="289.5" text-anchor="middle" class="edge-label">HTTPS JSON / Multipart</text>
+  
+      
+    <line x1="590" y1="216" x2="590" y2="244" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="590" y1="340" x2="590" y2="368" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="590" y1="474" x2="590" y2="502" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="740" y1="410" x2="832" y2="290" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="760.2" y="332" width="51.599999999999994" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="786" y="343" text-anchor="middle" class="edge-label">Routes</text>
+  
+    </svg>

@@ -1,0 +1,6 @@
+{
+  "name": "Namma AI Documentation Suite",
+  "description": "Client-ready technical documentation, 30-slide presentation, architecture diagrams, API specification, and downloadable deliverables for Namma AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

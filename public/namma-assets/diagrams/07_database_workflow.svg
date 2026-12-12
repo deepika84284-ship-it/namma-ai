@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">7. Dual-Tier Database &amp; Offline Sync Workflow</text>
+      <text x="32" y="60" class="subtitle">13 Backend SQLite Tables (database.py), 2 Device SQLite Tables (sqflite), and Bidirectional Offline Knowledge Sync</text>
+
+      
+    <rect x="28" y="90" width="340" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="112" class="zone">DEVICE STORAGE (sqflite · namma_ai_offline.db)</text>
+  
+      
+    <rect x="48" y="130" width="300" height="120" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="198" y="154" text-anchor="middle" class="box-title">cached_kv (Key-Value JSON Store)</text>
+    <text x="198" y="174" text-anchor="middle" class="box-sub">key TEXT PRIMARY KEY</text><text x="198" y="191" text-anchor="middle" class="box-sub">value TEXT (JSON encoded)</text><text x="198" y="208" text-anchor="middle" class="box-sub">Stores schemes, saved_info_cache, profile</text>
+  
+      
+    <rect x="48" y="276" width="300" height="130" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="198" y="300" text-anchor="middle" class="box-title">offline_history (Local Chat Queue)</text>
+    <text x="198" y="320" text-anchor="middle" class="box-sub">id, query_text, response_text,</text><text x="198" y="337" text-anchor="middle" class="box-sub">is_voice, created_at (last 30 items)</text><text x="198" y="354" text-anchor="middle" class="box-sub">Enables offline browsing &amp; queued sync</text>
+  
+      
+    <rect x="48" y="434" width="300" height="180" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="198" y="458" text-anchor="middle" class="box-title-white">Offline Sync Endpoint</text>
+    <text x="198" y="478" text-anchor="middle" class="box-sub-white">POST /api/offline/sync</text><text x="198" y="495" text-anchor="middle" class="box-sub-white">Uploads queued offline queries →</text><text x="198" y="512" text-anchor="middle" class="box-sub-white">Inserts with source="offline_sync"</text><text x="198" y="529" text-anchor="middle" class="box-sub-white">Receives fresh knowledge_bundle:</text><text x="198" y="546" text-anchor="middle" class="box-sub-white">8 schemes + 3 crops + 3 health_guides</text>
+  
+
+      
+    <rect x="414" y="90" width="758" height="550" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="430" y="112" class="zone">BACKEND SQLITE SCHEMA (13 TABLES · database.py)</text>
+  
+      
+    <rect x="436" y="130" width="232" height="136" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="552" y="154" text-anchor="middle" class="box-title-white">Core Identity &amp; Auth</text>
+    <text x="552" y="174" text-anchor="middle" class="box-sub-white">1. users (id, email_or_phone,</text><text x="552" y="191" text-anchor="middle" class="box-sub-white">   password_hash, village, lang,</text><text x="552" y="208" text-anchor="middle" class="box-sub-white">   auth_provider, firebase_uid)</text><text x="552" y="225" text-anchor="middle" class="box-sub-white">2. email_otps (email, otp_hash,</text><text x="552" y="242" text-anchor="middle" class="box-sub-white">   expires_at, attempts)</text>
+  
+      
+    <rect x="686" y="130" width="224" height="136" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="798" y="154" text-anchor="middle" class="box-title-white">AI, Voice &amp; OCR Logs</text>
+    <text x="798" y="174" text-anchor="middle" class="box-sub-white">3. chat_history (user_id, query,</text><text x="798" y="191" text-anchor="middle" class="box-sub-white">   response, category, is_voice)</text><text x="798" y="208" text-anchor="middle" class="box-sub-white">4. documents_ocr (doc_type,</text><text x="798" y="225" text-anchor="middle" class="box-sub-white">   file_name, extracted_text)</text><text x="798" y="242" text-anchor="middle" class="box-sub-white">5. analytics (category, ms)</text>
+  
+      
+    <rect x="928" y="130" width="224" height="136" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="1040" y="154" text-anchor="middle" class="box-title">User Bookmarks &amp; Alerts</text>
+    <text x="1040" y="174" text-anchor="middle" class="box-sub">6. saved_items (item_type,</text><text x="1040" y="191" text-anchor="middle" class="box-sub">   title, content, meta_data)</text><text x="1040" y="208" text-anchor="middle" class="box-sub">7. notifications (title, title_ta,</text><text x="1040" y="225" text-anchor="middle" class="box-sub">   body, body_ta, is_read)</text>
+  
+
+      
+    <rect x="436" y="290" width="344" height="160" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="608" y="314" text-anchor="middle" class="box-title">Seeded Rural Knowledge Tables</text>
+    <text x="608" y="334" text-anchor="middle" class="box-sub">8. schemes — 8 TN &amp; Central Govt welfare schemes</text><text x="608" y="351" text-anchor="middle" class="box-sub">   (PM-KISAN, KMUT, PMFBY, Solar, CMCHIS, etc.)</text><text x="608" y="368" text-anchor="middle" class="box-sub">9. crops — 3 seeded crops (Paddy, Banana, Groundnut)</text><text x="608" y="385" text-anchor="middle" class="box-sub">10. health_guides — 3 emergency guides (108, 104, ORS)</text>
+  
+      
+    <rect x="800" y="290" width="352" height="160" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="976" y="314" text-anchor="middle" class="box-title">Geo &amp; App Lifecycle Tables</text>
+    <text x="976" y="334" text-anchor="middle" class="box-sub">11. districts — 38 Tamil Nadu districts (lat, lon)</text><text x="976" y="351" text-anchor="middle" class="box-sub">12. nearby_centers — 5 seeded centers (AEC, KVK,</text><text x="976" y="368" text-anchor="middle" class="box-sub">    PHC, e-Sevai, Uzhavar Santhai)</text><text x="976" y="385" text-anchor="middle" class="box-sub">13. app_releases — Android OTA APK metadata</text>
+  
+
+      
+    <rect x="436" y="474" width="716" height="142" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="794" y="498" text-anchor="middle" class="box-title">Serverless Persistence Constraint &amp; Engineering Mitigation (Vercel)</text>
+    <text x="794" y="518" text-anchor="middle" class="box-sub">On Vercel (@vercel/python), filesystem is read-only except /tmp, so DATABASE_PATH defaults to /tmp/namma_ai.db.</text><text x="794" y="535" text-anchor="middle" class="box-sub">Cold starts re-initialize seeded tables cleanly, while dynamic user rows are ephemeral across serverless recycles.</text><text x="794" y="552" text-anchor="middle" class="box-sub">Mitigations built into code: stateless HMAC otp_token, JWT user auto-rehydration in profile.py, and NULL-safe user_id in ocr.py.</text>
+  
+
+      
+    <line x1="348" y1="524" x2="436" y2="524" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="313.4" y="491" width="157.2" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="392" y="502" text-anchor="middle" class="edge-label">POST /api/offline/sync</text>
+  
+      
+    <line x1="436" y1="370" x2="348" y2="190" stroke="#0F5132" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <rect x="333.2" y="249" width="117.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="392" y="260" text-anchor="middle" class="edge-label">Knowledge Bundle</text>
+  
+    </svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">1. Overall System Architecture — Namma AI</text>
+      <text x="32" y="60" class="subtitle">Flutter Android Client (com.zenith.zenith_app) ↔ FastAPI Serverless Backend (Vercel) ↔ External AI, Weather &amp; Auth Providers</text>
+
+      
+    <rect x="28" y="84" width="330" height="566" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="106" class="zone">CLIENT LAYER · FLUTTER ANDROID v1.2.0+3</text>
+  
+      
+    <rect x="48" y="118" width="290" height="86" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="193" y="142" text-anchor="middle" class="box-title">Presentation (19 Screens)</text>
+    <text x="193" y="162" text-anchor="middle" class="box-sub">Home, Explore, Voice, AI Chat, Agri</text><text x="193" y="179" text-anchor="middle" class="box-sub">Schemes, OCR*, Disease, Health, Weather</text>
+  
+      
+    <rect x="48" y="224" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="193" y="248" text-anchor="middle" class="box-title">Native Device &amp; Auth SDKs</text>
+    <text x="193" y="268" text-anchor="middle" class="box-sub">speech_to_text &amp; flutter_tts (ta-IN / en-IN)</text><text x="193" y="285" text-anchor="middle" class="box-sub">image_picker · url_launcher · Firebase Auth/FCM</text>
+  
+      
+    <rect x="48" y="340" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="193" y="364" text-anchor="middle" class="box-title">Data &amp; HTTP Orchestration</text>
+    <text x="193" y="384" text-anchor="middle" class="box-sub">ZenithApiService (http) · NammaDataService</text><text x="193" y="401" text-anchor="middle" class="box-sub">Bearer JWT Injection &amp; Multipart Uploads</text>
+  
+      
+    <rect x="48" y="456" width="290" height="92" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="193" y="480" text-anchor="middle" class="box-title">Local SQLite Cache (sqflite)</text>
+    <text x="193" y="500" text-anchor="middle" class="box-sub">namma_ai_offline.db</text><text x="193" y="517" text-anchor="middle" class="box-sub">cached_kv + offline_history (30 rows)</text>
+  
+      <text x="52" y="576" class="box-sub">*namma_ocr_screen &amp; namma_location_screen</text>
+      <text x="52" y="594" class="box-sub">currently use local UI stubs pending live wiring</text>
+
+      
+    <rect x="418" y="84" width="380" height="566" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="434" y="106" class="zone">API &amp; ORCHESTRATION · PYTHON FASTAPI v2.0.2</text>
+  
+      
+    <rect x="442" y="118" width="332" height="74" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="608" y="142" text-anchor="middle" class="box-title-white">Vercel Serverless Gateway</text>
+    <text x="608" y="162" text-anchor="middle" class="box-sub-white">CORS Middleware · OpenAPI 3.1 (/docs)</text><text x="608" y="179" text-anchor="middle" class="box-sub-white">Root /health &amp; /api/services/daily</text>
+  
+      
+    <rect x="442" y="212" width="332" height="122" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="608" y="236" text-anchor="middle" class="box-title-white">16 Domain Routers (46 Operations)</text>
+    <text x="608" y="256" text-anchor="middle" class="box-sub-white">auth · profile · chat · voice · ocr · history</text><text x="608" y="273" text-anchor="middle" class="box-sub-white">agriculture · schemes · health · weather</text><text x="608" y="290" text-anchor="middle" class="box-sub-white">location · saved · notifications · offline · app</text>
+  
+      
+    <rect x="442" y="354" width="332" height="100" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="608" y="378" text-anchor="middle" class="box-title">Core Service &amp; Security Modules</text>
+    <text x="608" y="398" text-anchor="middle" class="box-sub">ai_service.py (Gemini → Groq fallback)</text><text x="608" y="415" text-anchor="middle" class="box-sub">weather_service.py · districts.py (38 TN)</text><text x="608" y="432" text-anchor="middle" class="box-sub">security.py (PBKDF2, HMAC JWT, X.509)</text>
+  
+      
+    <rect x="442" y="474" width="332" height="152" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="608" y="498" text-anchor="middle" class="box-title">SQLite Persistence (database.py)</text>
+    <text x="608" y="518" text-anchor="middle" class="box-sub">13 Tables: users, chat_history, schemes (8)</text><text x="608" y="535" text-anchor="middle" class="box-sub">crops (3), health_guides (3), documents_ocr</text><text x="608" y="552" text-anchor="middle" class="box-sub">nearby_centers (5), email_otps, app_releases</text><text x="608" y="569" text-anchor="middle" class="box-sub">Note: /tmp/namma_ai.db ephemeral on Vercel</text>
+  
+
+      
+    <rect x="858" y="84" width="314" height="566" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="874" y="106" class="zone">EXTERNAL CLOUD &amp; DATA PROVIDERS</text>
+  
+      
+    <rect x="878" y="118" width="274" height="96" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="1015" y="142" text-anchor="middle" class="box-title">Google Gemini API (Primary AI)</text>
+    <text x="1015" y="162" text-anchor="middle" class="box-sub">gemini-flash-lite-latest (Multimodal)</text><text x="1015" y="179" text-anchor="middle" class="box-sub">Text, Leaf Disease, Document OCR</text>
+  
+      
+    <rect x="878" y="234" width="274" height="92" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1015" y="258" text-anchor="middle" class="box-title">Groq API (Automated Fallback)</text>
+    <text x="1015" y="278" text-anchor="middle" class="box-sub">openai/gpt-oss-120b (Text)</text><text x="1015" y="295" text-anchor="middle" class="box-sub">qwen/qwen3.8-27b (Vision Non-PDF)</text>
+  
+      
+    <rect x="878" y="346" width="274" height="92" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1015" y="370" text-anchor="middle" class="box-title">Open-Meteo Weather &amp; Geo API</text>
+    <text x="1015" y="390" text-anchor="middle" class="box-sub">Geocoding + Live Forecast (No Key)</text><text x="1015" y="407" text-anchor="middle" class="box-sub">Temp, Humidity, Wind, Rain Prob</text>
+  
+      
+    <rect x="878" y="458" width="274" height="86" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1015" y="482" text-anchor="middle" class="box-title">Firebase Auth &amp; FCM + SMTP</text>
+    <text x="1015" y="502" text-anchor="middle" class="box-sub">X.509 JWT Verify · Push Messaging</text><text x="1015" y="519" text-anchor="middle" class="box-sub">Email OTP Delivery (STARTTLS / SSL)</text>
+  
+      
+    <rect x="878" y="562" width="274" height="70" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+    <text x="1015" y="586" text-anchor="middle" class="box-title">TNAU &amp; Govt Portals Reference</text>
+    <text x="1015" y="606" text-anchor="middle" class="box-sub">PM-KISAN, CMCHIS, e-Sevai, 108/104</text>
+  
+
+      
+    <line x1="338" y1="388" x2="442" y2="155" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="324.6" y="253.5" width="130.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="390" y="264.5" text-anchor="middle" class="edge-label">HTTPS + Bearer JWT</text>
+  
+      
+    <line x1="338" y1="410" x2="442" y2="270" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="331.2" y="322" width="117.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="390" y="333" text-anchor="middle" class="edge-label">REST / Multipart</text>
+  
+      
+    <line x1="774" y1="270" x2="878" y2="166" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="773.8" y="200" width="104.39999999999999" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="826" y="211" text-anchor="middle" class="edge-label">X-goog-api-key</text>
+  
+      
+    <line x1="774" y1="388" x2="878" y2="280" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+    <rect x="754" y="299" width="144" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="826" y="310" text-anchor="middle" class="edge-label">429/Timeout Fallback</text>
+  
+      
+    <line x1="774" y1="405" x2="878" y2="392" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="787" y="380.5" width="78" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="826" y="391.5" text-anchor="middle" class="edge-label">HTTPS JSON</text>
+  
+      
+    <line x1="774" y1="425" x2="878" y2="500" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="777.1" y="444.5" width="97.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="826" y="455.5" text-anchor="middle" class="edge-label">Verify / SMTP</text>
+  
+    </svg>

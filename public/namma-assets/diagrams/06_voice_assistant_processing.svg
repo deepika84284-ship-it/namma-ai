@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">6. Bilingual Voice Assistant Processing Workflow</text>
+      <text x="32" y="60" class="subtitle">On-Device Speech-to-Text (ta-IN / en-IN), FastAPI Voice Router, Live Weather Short-Circuit, and Flutter TTS Playback</text>
+
+      
+    <rect x="28" y="90" width="340" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="112" class="zone">1. ON-DEVICE SPEECH INPUT (Flutter)</text>
+  
+      
+    <rect x="48" y="130" width="300" height="96" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="198" y="154" text-anchor="middle" class="box-title">Microphone &amp; Permission Guard</text>
+    <text x="198" y="174" text-anchor="middle" class="box-sub">RECORD_AUDIO Android permission</text><text x="198" y="191" text-anchor="middle" class="box-sub">Friendly Tamil/English error if denied</text><text x="198" y="208" text-anchor="middle" class="box-sub">Animated waveform + recording timer</text>
+  
+      
+    <rect x="48" y="250" width="300" height="108" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="198" y="274" text-anchor="middle" class="box-title">SpeechToText (speech_to_text ^7.5.0)</text>
+    <text x="198" y="294" text-anchor="middle" class="box-sub">Prefers ta-IN (Tamil) or en-IN (English)</text><text x="198" y="311" text-anchor="middle" class="box-sub">Streams live recognized words into</text><text x="198" y="328" text-anchor="middle" class="box-sub">editable TextEditingController field</text>
+  
+      
+    <rect x="48" y="384" width="300" height="108" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="198" y="408" text-anchor="middle" class="box-title">User Verification &amp; Keyboard Fallback</text>
+    <text x="198" y="428" text-anchor="middle" class="box-sub">User can edit transcript before send</text><text x="198" y="445" text-anchor="middle" class="box-sub">Stops TTS before listening starts</text><text x="198" y="462" text-anchor="middle" class="box-sub">Full keyboard input fallback supported</text>
+  
+      
+    <rect x="48" y="518" width="300" height="96" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="198" y="542" text-anchor="middle" class="box-title-white">Dispatch POST /api/voice/query</text>
+    <text x="198" y="562" text-anchor="middle" class="box-sub-white">Payload: {transcript, language,</text><text x="198" y="579" text-anchor="middle" class="box-sub-white">response_length: "simple"}</text>
+  
+
+      
+    <rect x="416" y="90" width="384" height="550" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="432" y="112" class="zone">2. BACKEND VOICE ROUTER (routers/voice.py)</text>
+  
+      
+    <rect x="446" y="130" width="316" height="98" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="604" y="154" text-anchor="middle" class="box-title">Weather Intent Detection</text>
+    <text x="604" y="174" text-anchor="middle" class="box-sub">weather_service.get_weather_for_query()</text><text x="604" y="191" text-anchor="middle" class="box-sub">Checks English &amp; Tamil weather keywords</text><text x="604" y="208" text-anchor="middle" class="box-sub">Extracts district or city name</text>
+  
+      
+    <rect x="446" y="256" width="316" height="114" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="604" y="280" text-anchor="middle" class="box-title">Path A: Live Weather Short-Circuit</text>
+    <text x="604" y="300" text-anchor="middle" class="box-sub">Calls Open-Meteo directly (no LLM cost)</text><text x="604" y="317" text-anchor="middle" class="box-sub">Formats Tamil/English spoken summary</text><text x="604" y="334" text-anchor="middle" class="box-sub">Asks for city if location omitted</text>
+  
+      
+    <rect x="446" y="396" width="316" height="112" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="604" y="420" text-anchor="middle" class="box-title-white">Path B: General AI Voice Query</text>
+    <text x="604" y="440" text-anchor="middle" class="box-sub-white">Calls ask_ai_model(system_role="general")</text><text x="604" y="457" text-anchor="middle" class="box-sub-white">Gemini primary → Groq fallback</text><text x="604" y="474" text-anchor="middle" class="box-sub-white">Natural spoken Tamil / Tanglish / English</text>
+  
+      
+    <rect x="446" y="532" width="316" height="86" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="604" y="556" text-anchor="middle" class="box-title-white">Async Logging &amp; TTS Locale</text>
+    <text x="604" y="576" text-anchor="middle" class="box-sub-white">BackgroundTasks logs is_voice=1</text><text x="604" y="593" text-anchor="middle" class="box-sub-white">Returns tts_locale: "ta-IN" or "en-IN"</text>
+  
+
+      
+    <rect x="848" y="90" width="324" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="864" y="112" class="zone">3. ON-DEVICE TTS PLAYBACK</text>
+  
+      
+    <rect x="868" y="130" width="284" height="120" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="1010" y="154" text-anchor="middle" class="box-title-white">FlutterTts (flutter_tts ^4.2.5)</text>
+    <text x="1010" y="174" text-anchor="middle" class="box-sub-white">Volume: 1.0 · SpeechRate: 0.48 · Pitch: 1.0</text><text x="1010" y="191" text-anchor="middle" class="box-sub-white">awaitSpeakCompletion(true)</text><text x="1010" y="208" text-anchor="middle" class="box-sub-white">Language set from response tts_locale</text>
+  
+      
+    <rect x="868" y="282" width="284" height="124" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1010" y="306" text-anchor="middle" class="box-title">Playback State Machine</text>
+    <text x="1010" y="326" text-anchor="middle" class="box-sub">_TtsState: stopped | playing | paused</text><text x="1010" y="343" text-anchor="middle" class="box-sub">Play, Pause, Resume, Stop controls</text><text x="1010" y="360" text-anchor="middle" class="box-sub">Releases audio on dispose()</text>
+  
+      
+    <rect x="868" y="438" width="284" height="176" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="1010" y="462" text-anchor="middle" class="box-title">Voice History &amp; Replay</text>
+    <text x="1010" y="482" text-anchor="middle" class="box-sub">Saved to local SQLite &amp; backend</text><text x="1010" y="499" text-anchor="middle" class="box-sub">Chat history shows voice badge (is_voice=1)</text><text x="1010" y="516" text-anchor="middle" class="box-sub">Verified in backend_api tests:</text><text x="1010" y="533" text-anchor="middle" class="box-sub">test_voice_weather_question_...</text>
+  
+
+      
+    <line x1="198" y1="226" x2="198" y2="250" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="198" y1="358" x2="198" y2="384" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="198" y1="492" x2="198" y2="518" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <path d="M 348 566 L 392 566 L 392 179 L 446 179" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    <rect x="316.7" y="359" width="150.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="392" y="370" text-anchor="middle" class="edge-label">POST /api/voice/query</text>
+  
+      
+    <line x1="604" y1="228" x2="604" y2="256" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="555.1" y="224" width="97.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="604" y="235" text-anchor="middle" class="edge-label">Weather Match</text>
+  
+      
+    <path d="M 762 179 L 784 179 L 784 452 L 762 452" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <rect x="702.7" y="304" width="84.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="745" y="315" text-anchor="middle" class="edge-label">Non-Weather</text>
+  
+      
+    <path d="M 446 313 L 430 313 L 430 575 L 446 575" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="604" y1="508" x2="604" y2="532" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <path d="M 762 575 L 824 575 L 824 190 L 868 190" fill="none" stroke="#0F5132" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+    <rect x="732.2" y="374" width="183.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="824" y="385" text-anchor="middle" class="edge-label">response_text + tts_locale</text>
+  
+      
+    <line x1="1010" y1="250" x2="1010" y2="282" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+      
+    <line x1="1010" y1="406" x2="1010" y2="438" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+    </svg>

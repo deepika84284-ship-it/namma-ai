@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">3. Multi-Path Authentication Workflow</text>
+      <text x="32" y="60" class="subtitle">Local Password Auth, Stateless Email OTP, Firebase Google Sign-In (X.509), Guest Mode, and Ephemeral DB Re-hydration</text>
+
+      
+    <rect x="28" y="86" width="260" height="560" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="108" class="zone">1. CLIENT AUTH METHODS</text>
+  
+      
+    <rect x="44" y="126" width="228" height="96" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="158" y="150" text-anchor="middle" class="box-title">Local Email / Phone</text>
+    <text x="158" y="170" text-anchor="middle" class="box-sub">POST /api/auth/register</text><text x="158" y="187" text-anchor="middle" class="box-sub">POST /api/auth/login</text><text x="158" y="204" text-anchor="middle" class="box-sub">Name, Village, Lang (ta/en)</text>
+  
+      
+    <rect x="44" y="244" width="228" height="106" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="158" y="268" text-anchor="middle" class="box-title">Email OTP Sign-In</text>
+    <text x="158" y="288" text-anchor="middle" class="box-sub">POST /api/auth/otp/send</text><text x="158" y="305" text-anchor="middle" class="box-sub">POST /api/auth/otp/verify</text><text x="158" y="322" text-anchor="middle" class="box-sub">6-digit code · 5-min expiry</text>
+  
+      
+    <rect x="44" y="372" width="228" height="114" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="158" y="396" text-anchor="middle" class="box-title-white">Google / Firebase Sign-In</text>
+    <text x="158" y="416" text-anchor="middle" class="box-sub-white">NammaAuthService.signInWithGoogle()</text><text x="158" y="433" text-anchor="middle" class="box-sub-white">Obtains Firebase idToken JWT</text><text x="158" y="450" text-anchor="middle" class="box-sub-white">POST /api/auth/google</text>
+  
+      
+    <rect x="44" y="508" width="228" height="96" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+    <text x="158" y="532" text-anchor="middle" class="box-title">Guest Browsing Mode</text>
+    <text x="158" y="552" text-anchor="middle" class="box-sub">provider="guest" to /api/auth/google</text><text x="158" y="569" text-anchor="middle" class="box-sub">Or unauthenticated public access</text>
+  
+
+      
+    <rect x="336" y="86" width="470" height="560" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="352" y="108" class="zone">2. FASTAPI VERIFICATION &amp; SECURITY LAYER</text>
+  
+      
+    <rect x="358" y="126" width="426" height="96" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="571" y="150" text-anchor="middle" class="box-title">PBKDF2-HMAC-SHA256 Hashing</text>
+    <text x="571" y="170" text-anchor="middle" class="box-sub">16-byte random hex salt · 120,000 iterations</text><text x="571" y="187" text-anchor="middle" class="box-sub">Constant-time compare_digest() check</text>
+  
+      
+    <rect x="358" y="244" width="426" height="110" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="571" y="268" text-anchor="middle" class="box-title">Dual OTP Validation (Stateless + DB)</text>
+    <text x="571" y="288" text-anchor="middle" class="box-sub">SMTP STARTTLS/SSL sends 6-digit OTP</text><text x="571" y="305" text-anchor="middle" class="box-sub">Returns HMAC-signed otp_token for serverless</text><text x="571" y="322" text-anchor="middle" class="box-sub">Max 5 failed attempts · verifies DB or otp_token</text>
+  
+      
+    <rect x="358" y="376" width="426" height="112" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="571" y="400" text-anchor="middle" class="box-title-white">Google X.509 Certificate Verification</text>
+    <text x="571" y="420" text-anchor="middle" class="box-sub-white">google_id_token.verify_firebase_token()</text><text x="571" y="437" text-anchor="middle" class="box-sub-white">Verifies audience = FIREBASE_PROJECT_ID</text><text x="571" y="454" text-anchor="middle" class="box-sub-white">Upserts user by firebase_uid or email</text>
+  
+      
+    <rect x="358" y="510" width="426" height="108" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="571" y="534" text-anchor="middle" class="box-title-white">HMAC-SHA256 Access Token Minting</text>
+    <text x="571" y="554" text-anchor="middle" class="box-sub-white">create_access_token(user_id, identity, 7d)</text><text x="571" y="571" text-anchor="middle" class="box-sub-white">Payload: {sub, identity, exp} base64url.sig</text><text x="571" y="588" text-anchor="middle" class="box-sub-white">Returned to Flutter as Bearer access_token</text>
+  
+
+      
+    <rect x="854" y="86" width="318" height="560" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="870" y="108" class="zone">3. SESSION &amp; EPHEMERAL RECOVERY</text>
+  
+      
+    <rect x="874" y="126" width="278" height="114" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="1013" y="150" text-anchor="middle" class="box-title">Flutter Token Persistence</text>
+    <text x="1013" y="170" text-anchor="middle" class="box-sub">Stored in ZenithApiService._accessToken</text><text x="1013" y="187" text-anchor="middle" class="box-sub">Attached to /profile, /saved, /history,</text><text x="1013" y="204" text-anchor="middle" class="box-sub">/chat, /voice, /ocr, /offline/sync</text>
+  
+      
+    <rect x="874" y="268" width="278" height="134" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="1013" y="292" text-anchor="middle" class="box-title">Serverless DB Re-hydration</text>
+    <text x="1013" y="312" text-anchor="middle" class="box-sub">If Vercel cold-start resets /tmp/namma_ai.db:</text><text x="1013" y="329" text-anchor="middle" class="box-sub">profile.py decodes JWT identity &amp;</text><text x="1013" y="346" text-anchor="middle" class="box-sub">auto-recreates user record cleanly.</text><text x="1013" y="363" text-anchor="middle" class="box-sub">ocr.py safely logs NULL user_id if missing</text>
+  
+      
+    <rect x="874" y="430" width="278" height="114" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1013" y="454" text-anchor="middle" class="box-title">Logout &amp; Session Cleanup</text>
+    <text x="1013" y="474" text-anchor="middle" class="box-sub">POST /api/auth/logout</text><text x="1013" y="491" text-anchor="middle" class="box-sub">NammaAuthService.signOut()</text><text x="1013" y="508" text-anchor="middle" class="box-sub">Clears token &amp; local private cache</text>
+  
+
+      
+    <line x1="272" y1="174" x2="358" y2="174" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="282.6" y="156" width="64.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="315" y="167" text-anchor="middle" class="edge-label">Password</text>
+  
+      
+    <line x1="272" y1="297" x2="358" y2="297" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="272.7" y="279" width="84.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="315" y="290" text-anchor="middle" class="edge-label">OTP + Token</text>
+  
+      
+    <line x1="272" y1="429" x2="358" y2="429" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="269.4" y="411" width="91.19999999999999" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="315" y="422" text-anchor="middle" class="edge-label">Firebase JWT</text>
+  
+      
+    <line x1="272" y1="556" x2="358" y2="556" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="292.5" y="538" width="45" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="315" y="549" text-anchor="middle" class="edge-label">Guest</text>
+  
+      
+    <line x1="571" y1="222" x2="571" y2="244" stroke="#64748B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+    
+  
+      
+    <line x1="784" y1="564" x2="874" y2="183" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="793.3" y="355.5" width="71.4" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="829" y="366.5" text-anchor="middle" class="edge-label">7-Day JWT</text>
+  
+      
+    <line x1="1013" y1="240" x2="1013" y2="268" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="974" y="236" width="78" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="1013" y="247" text-anchor="middle" class="edge-label">Cold Start</text>
+  
+      
+    <line x1="1013" y1="402" x2="1013" y2="430" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    
+  
+    </svg>

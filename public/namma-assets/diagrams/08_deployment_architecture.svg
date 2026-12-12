@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+      
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F5132"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .title { font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif; font-size: 22px; font-weight: 800; fill: #0F2419; }
+      .subtitle { font-family: 'DM Sans', 'Noto Sans', sans-serif; font-size: 13px; font-weight: 500; fill: #53695A; }
+      .zone { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0F5132; letter-spacing: 0.6px; }
+      .box-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0F2419; }
+      .box-title-white { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .box-sub { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #475569; }
+      .box-sub-white { font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif; font-size: 11.5px; font-weight: 500; fill: #E2F5E9; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; fill: #0F5132; }
+      .edge-label { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0F5132; }
+      .edge-muted { font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 600; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1198" height="678" rx="16" fill="none" stroke="#DCE7DF" stroke-width="2"/>
+
+      <text x="32" y="40" class="title">8. Production Deployment &amp; OTA Distribution Architecture</text>
+      <text x="32" y="60" class="subtitle">GitHub Repository, Vercel Python Serverless Deployment, External Managed APIs, and Android APK Distribution</text>
+
+      
+    <rect x="28" y="90" width="290" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="112" class="zone">1. SOURCE &amp; BUILD REPO</text>
+  
+      
+    <rect x="48" y="130" width="250" height="126" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="173" y="154" text-anchor="middle" class="box-title">GitHub Repository</text>
+    <text x="173" y="174" text-anchor="middle" class="box-sub">deepika84284-ship-it/namma-ai</text><text x="173" y="191" text-anchor="middle" class="box-sub">Branch: main (HEAD eef173e)</text><text x="173" y="208" text-anchor="middle" class="box-sub">Folders: backend-api/ &amp; frontend-apk/</text><text x="173" y="225" text-anchor="middle" class="box-sub">(namma-ai-web not present in repo)</text>
+  
+      
+    <rect x="48" y="282" width="250" height="126" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="173" y="306" text-anchor="middle" class="box-title">Flutter Android Build Target</text>
+    <text x="173" y="326" text-anchor="middle" class="box-sub">Package: com.zenith.zenith_app</text><text x="173" y="343" text-anchor="middle" class="box-sub">Version: 1.2.0+3 · Java 17</text><text x="173" y="360" text-anchor="middle" class="box-sub">Permissions: INTERNET,</text><text x="173" y="377" text-anchor="middle" class="box-sub">RECORD_AUDIO, POST_NOTIFICATIONS</text>
+  
+      
+    <rect x="48" y="434" width="250" height="176" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="173" y="458" text-anchor="middle" class="box-title">Flutter Web Shell Status</text>
+    <text x="173" y="478" text-anchor="middle" class="box-sub">frontend-apk/web/ contains PWA</text><text x="173" y="495" text-anchor="middle" class="box-sub">index.html, manifest.json, icons</text><text x="173" y="512" text-anchor="middle" class="box-sub">No standalone namma-ai-web app</text><text x="173" y="529" text-anchor="middle" class="box-sub">is deployed separately</text>
+  
+
+      
+    <rect x="366" y="90" width="420" height="550" rx="14" fill="#F3FAF6" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="382" y="112" class="zone">2. VERCEL SERVERLESS HOSTING</text>
+  
+      
+    <rect x="388" y="130" width="376" height="108" rx="12" fill="#0F5132" stroke="#093822" stroke-width="1.8"/>
+    <text x="576" y="154" text-anchor="middle" class="box-title-white">Vercel Edge &amp; @vercel/python</text>
+    <text x="576" y="174" text-anchor="middle" class="box-sub-white">Live URL: deepika84284-ship-it-</text><text x="576" y="191" text-anchor="middle" class="box-sub-white">namma-ai-wthl.vercel.app</text><text x="576" y="208" text-anchor="middle" class="box-sub-white">vercel.json routes /(.*) → main.py</text>
+  
+      
+    <rect x="388" y="264" width="376" height="146" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="576" y="288" text-anchor="middle" class="box-title">Environment Secrets (Injected)</text>
+    <text x="576" y="308" text-anchor="middle" class="box-sub">AI_MODEL_API_KEY · AI_MODEL_NAME</text><text x="576" y="325" text-anchor="middle" class="box-sub">GROQ_API_KEY · GROQ_VISION_MODEL_NAME</text><text x="576" y="342" text-anchor="middle" class="box-sub">JWT_SECRET · FIREBASE_PROJECT_ID</text><text x="576" y="359" text-anchor="middle" class="box-sub">SMTP_HOST/USER/PASS · ADMIN_UPDATE_KEY</text>
+  
+      
+    <rect x="388" y="436" width="376" height="174" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="576" y="460" text-anchor="middle" class="box-title-white">OTA APK Release Pipeline (/api/app)</text>
+    <text x="576" y="480" text-anchor="middle" class="box-sub-white">GET /api/app/update checks version_code</text><text x="576" y="497" text-anchor="middle" class="box-sub-white">GET /api/app/admin HTML publisher UI</text><text x="576" y="514" text-anchor="middle" class="box-sub-white">POST /api/app/upload-apk saves to /tmp</text><text x="576" y="531" text-anchor="middle" class="box-sub-white">AppUpdateDialog prompts Android users</text>
+  
+
+      
+    <rect x="834" y="90" width="338" height="550" rx="14" fill="#F7FAF5" stroke="#D7E6DC" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="850" y="112" class="zone">3. VERIFIED LIVE DEPENDENCIES</text>
+  
+      
+    <rect x="854" y="130" width="298" height="114" rx="12" fill="#16834A" stroke="#0F5132" stroke-width="1.8"/>
+    <text x="1003" y="154" text-anchor="middle" class="box-title-white">Verified Live Health (/health)</text>
+    <text x="1003" y="174" text-anchor="middle" class="box-sub-white">status: "ok" · version: "2.0.2"</text><text x="1003" y="191" text-anchor="middle" class="box-sub-white">ai_configured: true</text><text x="1003" y="208" text-anchor="middle" class="box-sub-white">firebase_configured: true</text>
+  
+      
+    <rect x="854" y="268" width="298" height="110" rx="12" fill="#F0F9F3" stroke="#16834A" stroke-width="1.8"/>
+    <text x="1003" y="292" text-anchor="middle" class="box-title">AI &amp; Weather Cloud Services</text>
+    <text x="1003" y="312" text-anchor="middle" class="box-sub">Gemini API + Groq Cloud fallback</text><text x="1003" y="329" text-anchor="middle" class="box-sub">Open-Meteo Geocoding &amp; Forecast</text><text x="1003" y="346" text-anchor="middle" class="box-sub">Verified live for Thanjavur &amp; 38 TN</text>
+  
+      
+    <rect x="854" y="402" width="298" height="108" rx="12" fill="#FFFFFF" stroke="#B8D4C2" stroke-width="1.8"/>
+    <text x="1003" y="426" text-anchor="middle" class="box-title">Firebase Project (namma-ai-4cb70)</text>
+    <text x="1003" y="446" text-anchor="middle" class="box-sub">Google Sign-In ID token verification</text><text x="1003" y="463" text-anchor="middle" class="box-sub">FCM Push Notification delivery</text><text x="1003" y="480" text-anchor="middle" class="box-sub">(google-services.json kept out of Git)</text>
+  
+      
+    <rect x="854" y="534" width="298" height="80" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+    <text x="1003" y="558" text-anchor="middle" class="box-title">Release Hardening Next Steps</text>
+    <text x="1003" y="578" text-anchor="middle" class="box-sub">Migrate /tmp SQLite to Cloud DB</text><text x="1003" y="595" text-anchor="middle" class="box-sub">Configure Android release keystore</text>
+  
+
+      
+    <line x1="298" y1="193" x2="388" y2="184" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="274.3" y="170.5" width="137.39999999999998" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="343" y="181.5" text-anchor="middle" class="edge-label">Deploy backend-api/</text>
+  
+      
+    <line x1="298" y1="345" x2="388" y2="500" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="267.7" y="404.5" width="150.6" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="343" y="415.5" text-anchor="middle" class="edge-label">Check /api/app/update</text>
+  
+      
+    <line x1="764" y1="184" x2="854" y2="187" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="753.5" y="167.5" width="111" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="809" y="178.5" text-anchor="middle" class="edge-label">Verified 200 OK</text>
+  
+      
+    <line x1="764" y1="335" x2="854" y2="323" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="776.6" y="311" width="64.8" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="809" y="322" text-anchor="middle" class="edge-label">API Keys</text>
+  
+      
+    <line x1="764" y1="360" x2="854" y2="456" stroke="#0F5132" stroke-width="2"  marker-end="url(#arrow)"/>
+    <rect x="763.4" y="390" width="91.19999999999999" height="16" rx="4" fill="#FFFFFF" stroke="#E2EAE4" stroke-width="1"/><text x="809" y="401" text-anchor="middle" class="edge-label">Project Auth</text>
+  
+    </svg>
