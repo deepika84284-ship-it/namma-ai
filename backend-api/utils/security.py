@@ -77,8 +77,10 @@ def get_optional_user_id(
 
 
 def is_firebase_configured() -> bool:
-    return Path(FIREBASE_CREDS_PATH).is_file() or bool(
-        os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    return (
+        Path(FIREBASE_CREDS_PATH).is_file()
+        or bool(os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip())
+        or bool(os.getenv("FIREBASE_PROJECT_ID", "namma-ai-4cb70").strip())
     )
 
 

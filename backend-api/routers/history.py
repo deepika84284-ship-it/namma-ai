@@ -22,9 +22,18 @@ def get_history(user_id: Optional[int] = Depends(get_optional_user_id)):
 
 
 @router.delete("/{item_id}")
-def delete_history_item(item_id: int):
+def delete_history_item(
+    item_id: int,
+    user_id: Optional[int] = Depends(get_optional_user_id),
+):
     conn = get_conn()
-    cur = conn.execute("DELETE FROM chat_history WHERE id = ?", (item_id,))
+    if user_id is not None:
+        cur = conn.execute(
+            "DELETE FROM chat_history WHERE id = ? AND (user_id = ? OR user_id IS NULL)",
+            (item_id, user_id),
+        )
+    else:
+        cur = conn.execute("DELETE FROM chat_history WHERE id = ?", (item_id,))
     conn.commit()
     conn.close()
     if cur.rowcount == 0:

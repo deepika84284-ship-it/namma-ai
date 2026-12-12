@@ -8,6 +8,18 @@ from services.ai_service import ask_ai_model
 router = APIRouter(prefix="/api/schemes", tags=["schemes"])
 
 
+_SCHEME_PORTAL_META = {
+    "PM-KISAN Samman Nidhi": {"level": "Central Govt", "official_url": "https://pmkisan.gov.in"},
+    "Kalaignar Magalir Urimai Thogai": {"level": "Tamil Nadu Govt", "official_url": "https://kmut.tn.gov.in"},
+    "PMFBY Crop Insurance": {"level": "Central / TN Govt", "official_url": "https://pmfby.gov.in"},
+    "Solar Irrigation Pump Subsidy": {"level": "Tamil Nadu Govt", "official_url": "https://aed.tn.gov.in"},
+    "Ayushman Bharat / CMCHIS": {"level": "Central / TN Govt", "official_url": "https://www.cmchistn.com"},
+    "Pudhumai Penn / Tamil Pudhalvan": {"level": "Tamil Nadu Govt", "official_url": "https://www.tn.gov.in"},
+    "Kalaignar Kanavu Illam / PMAY-G": {"level": "Central / TN Govt", "official_url": "https://pmayg.nic.in"},
+    "TN Old Age Pension (OAP)": {"level": "Tamil Nadu Govt", "official_url": "https://www.tnesevai.tn.gov.in"},
+}
+
+
 @router.get("")
 def get_schemes(q: Optional[str] = None, category: Optional[str] = None):
     conn = get_conn()
@@ -15,6 +27,9 @@ def get_schemes(q: Optional[str] = None, category: Optional[str] = None):
     conn.close()
     for r in rows:
         r["saved_offline"] = bool(r["saved_offline"])
+        meta = _SCHEME_PORTAL_META.get(r["title"], {})
+        r.setdefault("level", meta.get("level", "Government Scheme"))
+        r.setdefault("official_url", meta.get("official_url", "https://www.tnesevai.tn.gov.in"))
     if category and category != "All":
         rows = [r for r in rows if r["category"].lower() == category.lower()]
     if q:
@@ -25,6 +40,7 @@ def get_schemes(q: Optional[str] = None, category: Optional[str] = None):
             if ql in r["title"].lower()
             or ql in r["title_ta"].lower()
             or ql in r["benefit"].lower()
+            or ql in r["category"].lower()
         ]
     return {"schemes": rows}
 

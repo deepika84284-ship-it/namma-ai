@@ -5,9 +5,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from database import get_conn
 from services.ai_service import ask_ai_model
+from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime
 from utils.security import get_optional_user_id
 
 router = APIRouter(prefix="/api/ocr", tags=["ocr"])
+
+MAX_DOC_BYTES = 10 * 1024 * 1024
 
 
 @router.post("/scan")
@@ -25,11 +28,19 @@ async def scan_document(
     content_bytes = await file.read()
     if not content_bytes:
         raise HTTPException(status_code=400, detail="Empty document file provided.")
+    if len(content_bytes) > MAX_DOC_BYTES:
+        raise HTTPException(status_code=400, detail="Document exceeds 10 MB size limit.")
 
-    mime_type = file.content_type or "image/jpeg"
-    if mime_type not in ["image/jpeg", "image/png", "image/webp", "application/pdf"]:
-        # default to image/jpeg if generic
-        mime_type = "image/jpeg"
+    mime_type = detect_upload_mime(
+        content_bytes=content_bytes,
+        declared_content_type=file.content_type,
+        filename=file.filename,
+    )
+    if mime_type not in SUPPORTED_DOCUMENT_MIMES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported document format ({mime_type}). Use JPG, PNG, WEBP, or PDF.",
+        )
 
     ocr_prompt = (
         f"You are inspecting this rural document (Type: {doc_type}). "
@@ -76,18 +87,22 @@ async def scan_document(
 
 @router.post("/ask")
 async def ask_about_document(
-    doc_id: int = Form(...),
+    doc_id: int = Form(0),
     question: str = Form(...),
     language: str = Form("ta"),
+    context_text: Optional[str] = Form(None),
 ):
     """Ask questions specifically about a scanned document."""
-    conn = get_conn()
-    row = conn.execute("SELECT * FROM documents_ocr WHERE id = ?", (doc_id,)).fetchone()
-    conn.close()
-    if not row:
+    doc_context = (context_text or "").strip()
+    if doc_id > 0:
+        conn = get_conn()
+        row = conn.execute("SELECT * FROM documents_ocr WHERE id = ?", (doc_id,)).fetchone()
+        conn.close()
+        if row and row["extracted_text"]:
+            doc_context = row["extracted_text"]
+    if not doc_context:
         raise HTTPException(status_code=404, detail="Document not found.")
 
-    doc_context = row["extracted_text"]
     prompt = f"Scanned Document Content:\n{doc_context}\n\nUser Question about this document:\n{question}"
 
     try:

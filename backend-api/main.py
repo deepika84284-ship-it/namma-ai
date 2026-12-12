@@ -37,7 +37,7 @@ from utils.security import is_firebase_configured
 
 init_db()
 
-app = FastAPI(title="Namma AI Backend", version="2.0.0")
+app = FastAPI(title="Namma AI Backend", version="2.0.2")
 
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip()
 allowed_origins = (
@@ -76,7 +76,7 @@ app.include_router(weather.router)
 def root():
     return {
         "app": "Namma AI Backend",
-        "version": "2.0.1",
+        "version": "2.0.2",
         "status": "running",
         "health": "/health",
         "docs": "/docs",
@@ -88,6 +88,7 @@ def server_health():
     return {
         "status": "ok",
         "service": "namma-ai-backend",
+        "version": "2.0.2",
         "ai_configured": is_ai_configured(),
         "firebase_configured": is_firebase_configured(),
     }

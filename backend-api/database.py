@@ -198,56 +198,100 @@ def init_db() -> None:
         """
     )
 
-    # Seed verified schemes
-    if cur.execute("SELECT COUNT(*) FROM schemes").fetchone()[0] == 0:
-        schemes = [
-            (
-                "PM-KISAN Samman Nidhi",
-                "பிரதம மந்திரி கிசான் சம்மான் நிதி",
-                "Agriculture",
-                "₹6,000 / year (₹2,000 in 3 installments)",
-                "Small & marginal landholding farmer families",
-                "Aadhaar Card, Land Patta / Chitta, Bank Passbook",
-                "1. Visit nearest e-Sevai / CSC centre. 2. Submit Aadhaar & Patta. 3. Verify e-KYC.",
-                1,
-            ),
-            (
-                "Kalaignar Magalir Urimai Thogai",
-                "கலைஞர் மகளிர் உரிமைத் தொகை",
-                "Welfare",
-                "₹1,000 / month direct bank transfer",
-                "Eligible women heads of households in Tamil Nadu",
-                "Family Ration Card, Aadhaar Card, Bank Account",
-                "1. Apply at special Grama Sabha / e-Sevai camp. 2. Link Aadhaar with bank account.",
-                1,
-            ),
-            (
-                "PMFBY Crop Insurance",
-                "பயிர் காப்பீட்டுத் திட்டம்",
-                "Insurance",
-                "Full crop loss coverage for natural calamities",
-                "All notified crop farmers in Tamil Nadu",
-                "Adangal / Sowing Certificate, Land Patta, Bank Passbook",
-                "1. Enroll before seasonal cutoff at PACCS / CSC. 2. Pay nominal farmer premium.",
-                0,
-            ),
-            (
-                "Solar Irrigation Pump Subsidy",
-                "சூரிய சக்தி பம்பு மானியத் திட்டம்",
-                "Subsidy",
-                "Up to 70% subsidy on solar agricultural pumps",
-                "Registered agricultural landowners",
-                "Aadhaar, Land Patta, Water Source Certificate",
-                "1. Register on AED Tamil Nadu portal or Agricultural Engineering office.",
-                0,
-            ),
-        ]
+    # Seed verified schemes (insert any missing schemes cleanly)
+    existing_scheme_titles = {
+        r[0] for r in cur.execute("SELECT title FROM schemes").fetchall()
+    }
+    schemes = [
+        (
+            "PM-KISAN Samman Nidhi",
+            "பிரதம மந்திரி கிசான் சம்மான் நிதி",
+            "Agriculture",
+            "₹6,000 / year (₹2,000 in 3 installments)",
+            "Small & marginal landholding farmer families",
+            "Aadhaar Card, Land Patta / Chitta, Bank Passbook",
+            "1. Visit nearest e-Sevai / CSC centre or pmkisan.gov.in. 2. Submit Aadhaar & Patta. 3. Complete e-KYC.",
+            1,
+        ),
+        (
+            "Kalaignar Magalir Urimai Thogai",
+            "கலைஞர் மகளிர் உரிமைத் தொகை",
+            "Welfare",
+            "₹1,000 / month direct bank transfer",
+            "Eligible women heads of households in Tamil Nadu",
+            "Family Ration Card, Aadhaar Card, Bank Account",
+            "1. Apply at special Grama Sabha / e-Sevai camp. 2. Link Aadhaar with bank account.",
+            1,
+        ),
+        (
+            "PMFBY Crop Insurance",
+            "பயிர் காப்பீட்டுத் திட்டம்",
+            "Insurance",
+            "Crop loss coverage for natural calamities & pests",
+            "All notified crop farmers in Tamil Nadu",
+            "Adangal / Sowing Certificate, Land Patta, Bank Passbook",
+            "1. Enroll before seasonal cutoff at PACCS / CSC or pmfby.gov.in. 2. Pay nominal farmer premium.",
+            0,
+        ),
+        (
+            "Solar Irrigation Pump Subsidy",
+            "சூரிய சக்தி பம்பு மானியத் திட்டம்",
+            "Subsidy",
+            "Up to 70% subsidy on solar agricultural pumps",
+            "Registered agricultural landowners",
+            "Aadhaar, Land Patta, Water Source Certificate",
+            "1. Register on AED Tamil Nadu portal (aed.tn.gov.in) or Agricultural Engineering office.",
+            0,
+        ),
+        (
+            "Ayushman Bharat / CMCHIS",
+            "முதலமைச்சரின் விரிவான மருத்துவக் காப்பீட்டுத் திட்டம்",
+            "Health",
+            "Up to ₹5,00,000 / year cashless hospital treatment",
+            "Eligible families under CMCHIS / SECC norms in Tamil Nadu",
+            "Smart Ration Card, Income Certificate, Aadhaar Card",
+            "1. Verify eligibility at District Collectorate / e-Sevai or cmchistn.com. 2. Obtain e-card.",
+            1,
+        ),
+        (
+            "Pudhumai Penn / Tamil Pudhalvan",
+            "புதுமைப் பெண் / தமிழ் புதல்வன் திட்டம்",
+            "Education",
+            "₹1,000 / month assistance for higher education students",
+            "Students who studied Classes 6–12 in TN Govt / Govt-aided schools",
+            "School Bonafide, College Admission ID, Aadhaar, Bank Account",
+            "1. Apply through college nodal officer on TN higher education portal.",
+            0,
+        ),
+        (
+            "Kalaignar Kanavu Illam / PMAY-G",
+            "கலைஞர் கனவு இல்லம் / வீட்டு வசதித் திட்டம்",
+            "Housing",
+            "Financial assistance for building concrete rural house",
+            "Houseless rural families & hut-dwellers in Tamil Nadu",
+            "Ration Card, Aadhaar, Land Patta / House Site Document",
+            "1. Submit application via Grama Sabha / Block Development Office (BDO).",
+            0,
+        ),
+        (
+            "TN Old Age Pension (OAP)",
+            "முதியோர் உதவித்தொகை திட்டம்",
+            "Pension",
+            "₹1,200 / month social security pension",
+            "Destitute senior citizens aged 60+ in Tamil Nadu",
+            "Age Proof, Aadhaar, Ration Card, Income Certificate",
+            "1. Apply via tnesevai.tn.gov.in or Taluk Revenue Office.",
+            0,
+        ),
+    ]
+    missing_schemes = [s for s in schemes if s[0] not in existing_scheme_titles]
+    if missing_schemes:
         cur.executemany(
             """
             INSERT INTO schemes (title, title_ta, category, benefit, eligibility, documents, apply_steps, saved_offline)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            schemes,
+            missing_schemes,
         )
 
     if cur.execute("SELECT COUNT(*) FROM crops").fetchone()[0] == 0:

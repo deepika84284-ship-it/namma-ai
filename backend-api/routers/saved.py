@@ -15,10 +15,20 @@ def get_saved_items(
     user_id: Optional[int] = Depends(get_optional_user_id),
 ):
     conn = get_conn()
-    if item_type:
+    if item_type and user_id is not None:
+        rows = conn.execute(
+            "SELECT * FROM saved_items WHERE item_type = ? AND (user_id = ? OR user_id IS NULL) ORDER BY id DESC",
+            (item_type, user_id),
+        ).fetchall()
+    elif item_type:
         rows = conn.execute(
             "SELECT * FROM saved_items WHERE item_type = ? ORDER BY id DESC",
             (item_type,),
+        ).fetchall()
+    elif user_id is not None:
+        rows = conn.execute(
+            "SELECT * FROM saved_items WHERE user_id = ? OR user_id IS NULL ORDER BY id DESC",
+            (user_id,),
         ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM saved_items ORDER BY id DESC").fetchall()
@@ -49,10 +59,19 @@ def save_item(
 
 
 @router.delete("/{item_id}")
-def delete_saved_item(item_id: int):
+def delete_saved_item(
+    item_id: int,
+    user_id: Optional[int] = Depends(get_optional_user_id),
+):
     conn = get_conn()
     cur = conn.cursor()
-    cur.execute("DELETE FROM saved_items WHERE id = ?", (item_id,))
+    if user_id is not None:
+        cur.execute(
+            "DELETE FROM saved_items WHERE id = ? AND (user_id = ? OR user_id IS NULL)",
+            (item_id, user_id),
+        )
+    else:
+        cur.execute("DELETE FROM saved_items WHERE id = ?", (item_id,))
     deleted = cur.rowcount > 0
     conn.commit()
     conn.close()

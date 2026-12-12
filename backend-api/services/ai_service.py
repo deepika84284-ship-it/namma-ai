@@ -1,9 +1,22 @@
 import base64
+import logging
 import os
 import re
 from typing import Optional
 
 import httpx
+
+logger = logging.getLogger(__name__)
+DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+
+
+class AIProviderError(RuntimeError):
+    def __init__(self, provider: str, status_code: int, code: str, message: str):
+        self.provider = provider
+        self.status_code = status_code
+        self.code = code
+        code_suffix = f" {code}" if code else ""
+        super().__init__(f"{provider} error (HTTP {status_code}{code_suffix}): {message}")
 
 
 def _clean_env(name: str, default: str = "") -> str:
@@ -15,6 +28,42 @@ def _clean_env(name: str, default: str = "") -> str:
 
 def _is_valid_key(key: str) -> bool:
     return bool(key and key not in ("your_ai_key_here", "your_groq_key_here"))
+
+
+def _provider_error_fields(resp: httpx.Response) -> tuple[str, str]:
+    try:
+        body = resp.json()
+    except ValueError:
+        return "", resp.reason_phrase or "Provider request failed."
+
+    error = body.get("error", {}) if isinstance(body, dict) else {}
+    if not isinstance(error, dict):
+        return "", "Provider request failed."
+    code = str(error.get("status") or error.get("code") or "")
+    message = str(error.get("message") or resp.reason_phrase or "Provider request failed.")
+    return code, message[:240]
+
+
+def _gemini_quota_details(resp: httpx.Response) -> str:
+    try:
+        body = resp.json()
+    except ValueError:
+        return ""
+    error = body.get("error", {}) if isinstance(body, dict) else {}
+    details = error.get("details", []) if isinstance(error, dict) else []
+    labels = []
+    for detail in details:
+        if not isinstance(detail, dict) or not str(detail.get("@type", "")).endswith("QuotaFailure"):
+            continue
+        for violation in detail.get("violations", []):
+            if not isinstance(violation, dict):
+                continue
+            metric = str(violation.get("quotaMetric") or "").strip()
+            quota_id = str(violation.get("quotaId") or "").strip()
+            label = " / ".join(part for part in (metric, quota_id) if part)
+            if label and label not in labels:
+                labels.append(label)
+    return "; ".join(labels[:3])
 
 
 def is_ai_configured() -> bool:
@@ -52,7 +101,7 @@ async def _ask_gemini(
     }
 
     last_err: Optional[str] = None
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=22.0) as client:
         for model in candidate_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             try:
@@ -61,11 +110,26 @@ async def _ask_gemini(
                 last_err = f"Gemini timeout on model {model}"
                 continue
 
-            if resp.status_code in (404, 429, 503):
+            if resp.status_code == 429:
+                code, _ = _provider_error_fields(resp)
+                quota_details = _gemini_quota_details(resp)
+                message = "quota/rate limit exceeded"
+                if quota_details:
+                    message += f" ({quota_details})"
+                logger.warning(
+                    "Gemini quota/rate limit reached; model=%s status=%s code=%s quota=%s",
+                    model,
+                    resp.status_code,
+                    code,
+                    quota_details or "unspecified",
+                )
+                raise AIProviderError("Gemini", resp.status_code, code, message)
+            if resp.status_code in (404, 503):
                 last_err = f"Gemini error ({resp.status_code}) on {model}: {resp.text[:200]}"
                 continue
             if resp.status_code >= 400:
-                raise RuntimeError(f"Gemini error ({resp.status_code}): {resp.text[:300]}")
+                code, message = _provider_error_fields(resp)
+                raise AIProviderError("Gemini", resp.status_code, code, message)
 
             data = resp.json()
             candidates = data.get("candidates") or []
@@ -92,7 +156,7 @@ async def _ask_groq(
     model = _clean_env("GROQ_MODEL_NAME", "openai/gpt-oss-120b") or "openai/gpt-oss-120b"
     user_content: object = user_prompt
     if image_bytes and image_mime:
-        model = _clean_env("GROQ_VISION_MODEL_NAME", "meta-llama/llama-4-scout-17b-16e-instruct") or "meta-llama/llama-4-scout-17b-16e-instruct"
+        model = _clean_env("GROQ_VISION_MODEL_NAME", DEFAULT_GROQ_VISION_MODEL) or DEFAULT_GROQ_VISION_MODEL
         b64 = base64.b64encode(image_bytes).decode("ascii")
         user_content = [
             {"type": "text", "text": user_prompt},
@@ -106,7 +170,7 @@ async def _ask_groq(
             {"role": "user", "content": user_content},
         ],
         "temperature": 0.4,
-        "max_tokens": 900,
+        "max_completion_tokens": 900,
     }
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -119,7 +183,14 @@ async def _ask_groq(
             json=payload,
         )
         if resp.status_code >= 400:
-            raise RuntimeError(f"Groq error ({resp.status_code}): {resp.text[:300]}")
+            code, message = _provider_error_fields(resp)
+            logger.warning(
+                "Groq provider request failed: model=%s status=%s code=%s",
+                model,
+                resp.status_code,
+                code,
+            )
+            raise AIProviderError("Groq", resp.status_code, code, message)
         data = resp.json()
         choices = data.get("choices") or []
         if not choices:
@@ -203,9 +274,14 @@ async def ask_ai_model(
         except Exception as exc:
             last_error = exc
             if not has_groq:
-                raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
+                raise RuntimeError(str(exc)) from exc
+            logger.warning(
+                "Gemini request failed; trying Groq fallback (status=%s code=%s)",
+                getattr(exc, "status_code", "unknown"),
+                getattr(exc, "code", "unknown"),
+            )
 
-    if has_groq:
+    if has_groq and image_mime != "application/pdf":
         try:
             return await _ask_groq(
                 api_key=groq_key,
@@ -217,9 +293,8 @@ async def ask_ai_model(
         except Exception as exc:
             if last_error is not None:
                 raise RuntimeError(
-                    f"Primary (Gemini) & fallback (Groq) failed: "
-                    f"{type(last_error).__name__}: {last_error} | {type(exc).__name__}: {exc}"
+                    f"Gemini failed: {last_error}; Groq fallback failed: {exc}"
                 ) from exc
-            raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
+            raise RuntimeError(str(exc)) from exc
 
     raise RuntimeError(str(last_error) if last_error else "No AI provider available.")

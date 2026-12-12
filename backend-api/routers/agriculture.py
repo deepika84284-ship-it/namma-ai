@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from database import get_conn
 from services.ai_service import ask_ai_model
+from utils.media import SUPPORTED_DOCUMENT_MIMES, detect_upload_mime
 
 router = APIRouter(prefix="/api/agriculture", tags=["agriculture"])
 
@@ -51,14 +52,13 @@ def get_agriculture():
     }
 
 
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
-ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 
 @router.post("/diagnose")
 async def diagnose_crop(
     crop_name: str = Form("Plant / Crop"),
-    symptom: str = Form("Inspect leaf photo for plant diseases or nutrient issues."),
+    symptom: str = Form("Inspect leaf photo or crop report for plant diseases or nutrient issues."),
     language: str = Form("ta"),
     image: Optional[UploadFile] = File(None),
 ):
@@ -67,24 +67,26 @@ async def diagnose_crop(
     if image is not None:
         img_bytes = await image.read()
         if not img_bytes:
-            raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
+            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
         if len(img_bytes) > MAX_IMAGE_BYTES:
             raise HTTPException(
                 status_code=400,
-                detail="Image exceeds 5 MB size limit. Please capture or upload a smaller photo.",
+                detail="File exceeds 10 MB size limit. Please capture or upload a smaller file.",
             )
-        img_mime = (image.content_type or "image/jpeg").lower().split(";")[0].strip()
-        if img_mime == "image/jpg":
-            img_mime = "image/jpeg"
-        if img_mime not in ALLOWED_IMAGE_TYPES:
+        img_mime = detect_upload_mime(
+            content_bytes=img_bytes,
+            declared_content_type=image.content_type,
+            filename=image.filename,
+        )
+        if img_mime not in SUPPORTED_DOCUMENT_MIMES:
             raise HTTPException(
                 status_code=400,
-                detail=f"Unsupported image format ({img_mime}). Use JPG, PNG, or WEBP.",
+                detail=f"Unsupported file format ({img_mime}). Use JPG, PNG, WEBP, or PDF.",
             )
 
     prompt = (
         f"Crop / Plant: {crop_name}. Notes/Symptoms: {symptom}.\n"
-        "Analyze carefully and structure your response clearly with these sections:\n"
+        "Analyze carefully (whether a leaf photo or crop/soil lab document) and structure your response clearly with these sections:\n"
         "1. Crop or Plant Name\n"
         "2. Possible Disease / Condition (if the photo is blurry or inconclusive, explicitly say so — do not guess with fake certainty)\n"
         "3. Visible Symptoms\n"

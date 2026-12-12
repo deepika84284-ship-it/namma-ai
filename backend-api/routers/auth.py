@@ -1,5 +1,7 @@
+import base64
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import smtplib
@@ -29,13 +31,51 @@ class OtpSendRequest(BaseModel):
 class OtpVerifyRequest(BaseModel):
     email: str
     otp: str
+    otp_token: str | None = None
     name: str | None = None
     village: str | None = None
 
 
+def _otp_secret() -> bytes:
+    return os.getenv("JWT_SECRET", "namma-ai-dev-secret-change-in-env").encode("utf-8")
+
+
 def _hash_otp(email: str, otp: str) -> str:
-    secret = os.getenv("JWT_SECRET", "namma-ai-dev-secret-change-in-env").encode("utf-8")
-    return hmac.new(secret, f"{email.lower()}:{otp}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(_otp_secret(), f"{email.lower()}:{otp}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _create_otp_token(email: str, otp_hash: str, expires_at: float) -> str:
+    """Create a stateless HMAC-signed OTP token (contains only hashed OTP, for serverless instances)."""
+    payload = {
+        "email": email.lower(),
+        "otp_hash": otp_hash,
+        "exp": int(expires_at),
+    }
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    b64 = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    sig = hmac.new(_otp_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+def _verify_otp_token(token: str, email: str, otp: str, now: float) -> str:
+    """Validate stateless OTP token across serverless instances. Returns 'valid', 'expired', or 'invalid'."""
+    try:
+        b64, sig = token.strip().split(".", 1)
+        expected_sig = hmac.new(_otp_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected_sig):
+            return "invalid"
+        padded = b64 + "=" * (-len(b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+        if str(payload.get("email", "")).lower() != email.lower():
+            return "invalid"
+        if float(payload.get("exp", 0)) < now:
+            return "expired"
+        expected_hash = _hash_otp(email, otp)
+        if not hmac.compare_digest(expected_hash, str(payload.get("otp_hash", ""))):
+            return "invalid"
+        return "valid"
+    except Exception:
+        return "invalid"
 
 
 def _send_otp_email(to_email: str, otp: str) -> None:
@@ -52,26 +92,48 @@ def _send_otp_email(to_email: str, otp: str) -> None:
         )
 
     msg = EmailMessage()
-    msg["Subject"] = "Namma AI - Your 6-digit Verification Code"
-    msg["From"] = sender
+    msg["Subject"] = f"Namma AI Verification Code: {otp}"
+    msg["From"] = f"Namma AI <{sender}>" if "<" not in sender else sender
     msg["To"] = to_email
+    msg["Reply-To"] = sender
     msg.set_content(
-        f"Vanakkam!\n\nYour Namma AI verification code is: {otp}\n"
+        f"Vanakkam!\n\nYour Namma AI verification code is: {otp}\n\n"
         "This code expires in 5 minutes. Do not share it with anyone.\n"
+        "If you did not request this code, you can safely ignore this email.\n"
+    )
+    msg.add_alternative(
+        f"""
+        <div style="font-family:Segoe UI,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #e2eae4;border-radius:16px;background:#ffffff;">
+          <h2 style="color:#16834a;margin:0 0 8px;">Namma AI</h2>
+          <p style="color:#122318;font-size:15px;margin:0 0 16px;">Vanakkam! Use the 6-digit verification code below to sign in:</p>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f5132;">
+            {otp}
+          </div>
+          <p style="color:#53695a;font-size:13px;margin:16px 0 0;">This code expires in 5 minutes. Do not share it with anyone.</p>
+        </div>
+        """,
+        subtype="html",
     )
     try:
         if port == 465:
-            with smtplib.SMTP_SSL(host, port, timeout=12) as server:
+            with smtplib.SMTP_SSL(host, port, timeout=15) as server:
                 server.ehlo()
                 server.login(user, password)
-                server.send_message(msg)
+                refused = server.send_message(msg)
         else:
-            with smtplib.SMTP(host, port, timeout=12) as server:
+            with smtplib.SMTP(host, port, timeout=15) as server:
                 server.ehlo()
                 server.starttls()
                 server.ehlo()
                 server.login(user, password)
-                server.send_message(msg)
+                refused = server.send_message(msg)
+        if refused:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Recipient email address was rejected by mail server: {list(refused.keys())}",
+            )
+    except HTTPException:
+        raise
     except (smtplib.SMTPAuthenticationError, smtplib.SMTPServerDisconnected) as exc:
         raise HTTPException(
             status_code=503,
@@ -80,6 +142,11 @@ def _send_otp_email(to_email: str, otp: str) -> None:
                 "For Gmail, use a 16-letter App Password from myaccount.google.com/apppasswords "
                 f"({exc})."
             ),
+        )
+    except smtplib.SMTPException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"SMTP delivery failed for {to_email}: {exc}",
         )
 
 
@@ -244,6 +311,7 @@ def send_email_otp(payload: OtpSendRequest):
     otp = f"{secrets.randbelow(900000) + 100000}"
     otp_hash = _hash_otp(email, otp)
     expires_at = now + 300
+    otp_token = _create_otp_token(email, otp_hash, expires_at)
 
     # Send email first; only persist if SMTP delivery succeeds
     try:
@@ -261,7 +329,13 @@ def send_email_otp(payload: OtpSendRequest):
     )
     conn.commit()
     conn.close()
-    return {"sent": True, "expires_in_seconds": 300, "cooldown_seconds": 60}
+    return {
+        "sent": True,
+        "email": email,
+        "otp_token": otp_token,
+        "expires_in_seconds": 300,
+        "cooldown_seconds": 60,
+    }
 
 
 @router.post("/otp/verify")
@@ -273,26 +347,39 @@ def verify_email_otp(payload: OtpVerifyRequest):
 
     now = time.time()
     conn = get_conn()
-    row = conn.execute(
-        "SELECT * FROM email_otps WHERE email = ? ORDER BY id DESC LIMIT 1",
-        (email,),
-    ).fetchone()
-    if not row:
-        conn.close()
-        raise HTTPException(status_code=400, detail="No OTP requested for this email")
-    if float(row["expires_at"]) < now:
-        conn.close()
-        raise HTTPException(status_code=400, detail="OTP has expired. Please request a new code.")
-    if int(row["attempts"]) >= 5:
-        conn.close()
-        raise HTTPException(status_code=429, detail="Too many invalid attempts. Request a new OTP.")
+    verified_via_token = False
+    if payload.otp_token and payload.otp_token.strip():
+        token_status = _verify_otp_token(payload.otp_token, email, otp, now)
+        if token_status == "expired":
+            conn.close()
+            raise HTTPException(status_code=400, detail="OTP has expired. Please request a new code.")
+        if token_status == "valid":
+            verified_via_token = True
 
-    expected_hash = _hash_otp(email, otp)
-    if not hmac.compare_digest(expected_hash, row["otp_hash"]):
-        conn.execute("UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
-        conn.commit()
-        conn.close()
-        raise HTTPException(status_code=400, detail="Invalid OTP code")
+    if not verified_via_token:
+        row = conn.execute(
+            "SELECT * FROM email_otps WHERE email = ? ORDER BY id DESC LIMIT 1",
+            (email,),
+        ).fetchone()
+        if not row:
+            conn.close()
+            raise HTTPException(
+                status_code=400,
+                detail="OTP invalid or expired. Please request a new verification code.",
+            )
+        if float(row["expires_at"]) < now:
+            conn.close()
+            raise HTTPException(status_code=400, detail="OTP has expired. Please request a new code.")
+        if int(row["attempts"]) >= 5:
+            conn.close()
+            raise HTTPException(status_code=429, detail="Too many invalid attempts. Request a new OTP.")
+
+        expected_hash = _hash_otp(email, otp)
+        if not hmac.compare_digest(expected_hash, row["otp_hash"]):
+            conn.execute("UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
+            conn.commit()
+            conn.close()
+            raise HTTPException(status_code=400, detail="Invalid OTP code")
 
     conn.execute("DELETE FROM email_otps WHERE email = ?", (email,))
     user = conn.execute("SELECT * FROM users WHERE email_or_phone = ?", (email,)).fetchone()

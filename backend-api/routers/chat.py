@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_conn
 from schemas import ChatRequest
 from services.ai_service import ask_ai_model
+from services.weather_service import WeatherQueryError, get_weather_context
 from utils.security import get_optional_user_id
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -40,14 +41,26 @@ async def chat_endpoint(
     if not sources:
         sources.append("TNAU Agritech Portal & Tamil Nadu Government e-Sevai Service")
 
+    weather_reply = None
     try:
-        answer = await ask_ai_model(
-            prompt=payload.query_text,
-            language=payload.language,
-            system_role=payload.category or "general",
-            response_length=payload.response_length or "simple",
-            context_text=rag_context if rag_context else None,
-        )
+        weather_context = await get_weather_context(payload.query_text)
+    except WeatherQueryError as exc:
+        weather_context = None
+        weather_reply = exc.localized_message(payload.language)
+    except RuntimeError as exc:
+        if conn is not None:
+            conn.close()
+        raise HTTPException(status_code=503, detail=str(exc))
+
+    context_parts = [part for part in (rag_context, weather_context) if part]
+    try:
+        answer = weather_reply or await ask_ai_model(
+                prompt=payload.query_text,
+                language=payload.language,
+                system_role=payload.category or "general",
+                response_length=payload.response_length or "simple",
+                context_text="\n".join(context_parts) if context_parts else None,
+            )
     except Exception as exc:
         if conn is not None:
             conn.close()

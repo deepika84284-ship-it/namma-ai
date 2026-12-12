@@ -5,6 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from database import get_conn
 from schemas import VoiceQueryRequest
 from services.ai_service import ask_ai_model
+from services.weather_service import (
+    WeatherQueryError,
+    format_weather_answer,
+    get_weather_for_query,
+)
 from utils.security import get_optional_user_id
 
 router = APIRouter(prefix="/api/voice", tags=["voice"])
@@ -16,14 +21,25 @@ async def voice_query(
     user_id: Optional[int] = Depends(get_optional_user_id),
 ):
     try:
-        answer = await ask_ai_model(
-            prompt=payload.transcript,
-            language=payload.language,
-            system_role="general",
-            response_length=payload.response_length or "simple",
-        )
-    except RuntimeError as exc:
+        weather = await get_weather_for_query(payload.transcript)
+    except WeatherQueryError as exc:
+        answer = exc.localized_message(payload.language)
+    except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc))
+    else:
+        if weather is not None:
+            answer = format_weather_answer(weather, payload.language)
+        else:
+            try:
+                answer = await ask_ai_model(
+                    prompt=payload.transcript,
+                    language=payload.language,
+                    system_role="general",
+                    response_length=payload.response_length or "simple",
+                    context_text=None,
+                )
+            except Exception as exc:
+                raise HTTPException(status_code=503, detail=str(exc))
 
     now = datetime.now(timezone.utc).isoformat()
     conn = get_conn()
