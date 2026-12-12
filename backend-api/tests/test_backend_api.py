@@ -328,6 +328,28 @@ def test_ocr_scan_returns_provider_text_and_rejects_invalid_images(monkeypatch):
     assert len(calls) == 1
 
 
+def test_ocr_scan_succeeds_when_jwt_user_missing_in_ephemeral_db(monkeypatch):
+    from routers import ocr
+    from utils.security import create_access_token
+
+    async def extracted_text(**kwargs):
+        return "பட்டா எண்: 456"
+
+    monkeypatch.setattr(ocr, "ask_ai_model", extracted_text)
+    token = create_access_token(user_id=999999, subject="ephemeral@example.com")
+    test_png = b"\x89PNG\r\n\x1a\n" + (b"\x00" * 24)
+
+    response = client.post(
+        "/api/ocr/scan",
+        headers={"Authorization": f"Bearer {token}"},
+        data={"doc_type": "patta", "language": "ta"},
+        files={"file": ("patta.png", test_png, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["extracted_text"] == "பட்டா எண்: 456"
+
+
 if __name__ == "__main__":
     test_health_and_public_endpoints()
     test_auth_register_login_and_otp_validation()

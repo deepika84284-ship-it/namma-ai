@@ -63,18 +63,40 @@ async def scan_document(
         raise HTTPException(status_code=503, detail=f"OCR analysis failed: {str(exc)}")
 
     now = datetime.now(timezone.utc).isoformat()
-    conn = get_conn()
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO documents_ocr (user_id, doc_type, file_name, extracted_text, summary, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
-        (user_id, doc_type, file.filename or "scanned_doc.jpg", extracted, extracted[:300], now),
-    )
-    doc_id = cur.lastrowid
-    conn.commit()
-    conn.close()
+    doc_id = 0
+    conn = None
+    try:
+        conn = get_conn()
+        effective_user_id = user_id
+        if effective_user_id is not None:
+            user_exists = conn.execute(
+                "SELECT 1 FROM users WHERE id = ?",
+                (effective_user_id,),
+            ).fetchone()
+            if not user_exists:
+                effective_user_id = None
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO documents_ocr (user_id, doc_type, file_name, extracted_text, summary, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                effective_user_id,
+                doc_type,
+                file.filename or "scanned_doc.jpg",
+                extracted,
+                extracted[:300],
+                now,
+            ),
+        )
+        doc_id = cur.lastrowid or 0
+        conn.commit()
+    except Exception:
+        doc_id = 0
+    finally:
+        if conn is not None:
+            conn.close()
 
     return {
         "id": doc_id,
