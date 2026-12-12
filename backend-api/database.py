@@ -185,6 +185,29 @@ def init_db() -> None:
 
     cur.execute(
         """
+        CREATE TABLE IF NOT EXISTS districts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            name_ta TEXT NOT NULL,
+            lat REAL NOT NULL,
+            lon REAL NOT NULL
+        )
+        """
+    )
+
+    from utils.districts import TAMIL_NADU_DISTRICTS
+
+    for d in TAMIL_NADU_DISTRICTS:
+        cur.execute(
+            """
+            INSERT OR IGNORE INTO districts (name, name_ta, lat, lon)
+            VALUES (?, ?, ?, ?)
+            """,
+            (d["name"], d["name_ta"], d["lat"], d["lon"]),
+        )
+
+    cur.execute(
+        """
         CREATE TABLE IF NOT EXISTS nearby_centers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             category TEXT NOT NULL,
@@ -193,10 +216,25 @@ def init_db() -> None:
             distance TEXT NOT NULL,
             address TEXT NOT NULL,
             contact TEXT NOT NULL,
-            timing TEXT NOT NULL
+            timing TEXT NOT NULL,
+            district TEXT NOT NULL DEFAULT 'Thanjavur',
+            locality TEXT NOT NULL DEFAULT '',
+            latitude REAL,
+            longitude REAL
         )
         """
     )
+    nearby_cols = {
+        r[1] for r in cur.execute("PRAGMA table_info(nearby_centers)").fetchall()
+    }
+    if "district" not in nearby_cols:
+        cur.execute("ALTER TABLE nearby_centers ADD COLUMN district TEXT NOT NULL DEFAULT 'Thanjavur'")
+    if "locality" not in nearby_cols:
+        cur.execute("ALTER TABLE nearby_centers ADD COLUMN locality TEXT NOT NULL DEFAULT ''")
+    if "latitude" not in nearby_cols:
+        cur.execute("ALTER TABLE nearby_centers ADD COLUMN latitude REAL")
+    if "longitude" not in nearby_cols:
+        cur.execute("ALTER TABLE nearby_centers ADD COLUMN longitude REAL")
 
     # Seed verified schemes (insert any missing schemes cleanly)
     existing_scheme_titles = {

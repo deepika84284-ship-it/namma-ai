@@ -20,7 +20,10 @@ _WEATHER_TERMS = (
     "வெப்பம்",
     "மழை",
 )
+from utils.districts import tamil_district_aliases
+
 _TAMIL_LOCATION_ALIASES = {
+    **tamil_district_aliases(),
     "ராமநாதபுரம்": "Ramanathapuram",
     "தஞ்சாவூர்": "Thanjavur",
     "சென்னை": "Chennai",
