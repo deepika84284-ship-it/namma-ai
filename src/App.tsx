@@ -93,11 +93,10 @@ const SCREEN_ASSETS = [
 ] as const;
 
 const APP_SCREENSHOTS = [
-  { file: 'verify_login.png', label: 'Authentication & Login' },
-  { file: 'home_dashboard.png', label: 'Home Dashboard' },
-  { file: 'home_active.png', label: 'Active Modules View' },
-  { file: 'chat_screen.png', label: 'Bilingual AI Chat' },
-  { file: 'namma_live.png', label: 'Live Rural Services' },
+  { file: 'namma_live.png', label: 'Login & OTP Screen' },
+  { file: 'namma_shot.png', label: 'Home Dashboard' },
+  { file: 'current_screen.png', label: 'Chat History' },
+  { file: 'home_screen.png', label: 'User Profile' },
 ] as const;
 
 export default function App() {
@@ -910,7 +909,7 @@ export default function App() {
               Actual device captures from the Flutter client build (also bundled in{' '}
               <span className="font-mono">Namma_AI_Screenshots.pdf</span>).
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-5">
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {APP_SCREENSHOTS.map((shot) => (
                 <div
                   key={shot.file}
@@ -936,7 +935,7 @@ export default function App() {
             <p className="mt-1 text-sm text-[#53695A]">
               918×1632 screen backdrop assets bundled inside the Flutter APK project.
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-5">
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {SCREEN_ASSETS.map((asset) => (
                 <div
                   key={asset.file}
